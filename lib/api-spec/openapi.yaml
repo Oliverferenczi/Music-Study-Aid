@@ -1,15 +1,16 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: A-Level Music Flashcards API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: evaluate
+    description: Flashcard answer evaluation
 paths:
   /healthz:
     get:
@@ -24,6 +25,31 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /evaluate:
+    post:
+      operationId: evaluateAnswer
+      tags: [evaluate]
+      summary: Evaluate a flashcard answer using AI
+      description: Evaluates a student's flashcard answer against the revision grid facts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EvaluateRequest"
+      responses:
+        "200":
+          description: Evaluation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EvaluateResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +59,54 @@ components:
           type: string
       required:
         - status
-
+    EvaluateRequest:
+      type: object
+      properties:
+        question:
+          type: string
+          description: The flashcard question/prompt
+        userAnswer:
+          type: string
+          description: The student's typed answer
+        modelAnswer:
+          type: string
+          description: The ideal answer from the revision grid
+        element:
+          type: string
+          description: The DR T SMITH element (e.g. Dynamics, Rhythm, Melody)
+        workTitle:
+          type: string
+          description: The set work title being studied
+      required:
+        - question
+        - userAnswer
+        - modelAnswer
+        - element
+        - workTitle
+    EvaluateResponse:
+      type: object
+      properties:
+        result:
+          type: string
+          enum: [correct, partially_correct, incorrect]
+        score:
+          type: number
+          description: Score out of 10
+        feedback:
+          type: string
+          description: Detailed written feedback
+        modelAnswer:
+          type: string
+          description: The ideal model answer
+      required:
+        - result
+        - score
+        - feedback
+        - modelAnswer
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error

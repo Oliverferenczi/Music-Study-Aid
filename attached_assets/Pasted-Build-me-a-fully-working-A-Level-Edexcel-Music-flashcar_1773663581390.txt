@@ -1,0 +1,51 @@
+Build me a fully working A-Level Edexcel Music flashcard web app as a single HTML file. Use the uploaded revision grid PDF as the primary knowledge base. Here is what the app needs:
+
+🎯 Two Sections 1. Set Works — flashcards covering musical features and effects only (can include wider listening if user wants). Organised exactly like the revision grid: each composer/movement/cue is a separate "deck" (e.g. Bach BWV 80 Movement 1, Vivaldi 1st Mvt, Kate Bush 'Cloudbusting' etc — . 2. Wider Listening (Q6) — flashcards about the wider listening pieces per set work, training me to compare and contrast for Q6-style essay questions.
+
+🃏 Flashcard Structure (the most important part) For each deck (each song/movement/cue), create one flashcard per DR T SMITH element: D – Dynamics | R – Rhythm & Metre | T – Tempo | S – Structure | M – Melody | I – Instrumentation | T – Tonality | H – Harmony | (plus Context and Texture if present) Each DR T SMITH element has multiple features in the notes. On first entering a deck, show me a setup screen where I can:
+
+
+
+
+
+Choose HOW MANY features to memorise per element (1, 2, 3, or 4)
+
+
+
+Choose WHICH specific features I want (checkboxes, pre-populated from the PDF notes) Then generate my personalised flashcard set based on those choices.
+
+✅ AI Answer Evaluation When I type my answer, use the Anthropic API (model: claude-sonnet-4-20250514) to:
+
+
+
+
+
+Mark it correct / partially correct / incorrect
+
+
+
+Give detailed written feedback explaining why
+
+
+
+Show the ideal model answer pulled from the PDF
+
+
+
+Give a score out of 10 The AI must only judge answers against facts from the uploaded PDF — it must not invent or hallucinate musical facts.
+
+📅 Exam Countdown Show a countdown timer to Monday 8 June 2026 (Edexcel A-Level Music exam). Display it prominently on the home screen: days, hours, minutes, seconds.
+
+⏱️ Daily Study Check-in Let me set a daily study goal (in minutes) separately for Set Works and Wider Listening. Track my study time per session automatically. Show a daily progress bar for each section. If I hit my goal, show a congratulations message. Persist these goals and today's progress in localStorage.
+
+📊 Progress & Spaced Repetition Track my score history per flashcard. Cards I get wrong come back sooner (basic spaced repetition: wrong = retry in 3 cards, partially correct = retry in 10, correct = move to end of deck). Show a per-deck progress dashboard: how many cards mastered vs. in progress.
+
+🎨 Design Dark mode. Clean, modern, premium feel — inspired by Anki but more visually polished. Big readable cards. Smooth animations between cards. Colour-code the DR T SMITH elements (each letter a different accent colour). Mobile-friendly.
+
+
+
+
+
+
+
+One thing:the set works could also include wider listening

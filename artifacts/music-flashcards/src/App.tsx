@@ -1,0 +1,46 @@
+import { Switch, Route, Router as WouterRouter } from "wouter";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import NotFound from "@/pages/not-found";
+
+import { Shell } from "@/components/layout/Shell";
+import Home from "@/pages/Home";
+import SetWorks from "@/pages/SetWorks";
+import DeckSetup from "@/pages/DeckSetup";
+import Study from "@/pages/Study";
+import Progress from "@/pages/Progress";
+import WiderListening from "@/pages/WiderListening";
+
+const queryClient = new QueryClient();
+
+function Router() {
+  return (
+    <Shell>
+      <Switch>
+        <Route path="/" component={Home} />
+        <Route path="/set-works" component={SetWorks} />
+        <Route path="/decks/:id" component={DeckSetup} />
+        <Route path="/study/:id" component={Study} />
+        <Route path="/progress" component={Progress} />
+        <Route path="/wider-listening" component={WiderListening} />
+        <Route component={NotFound} />
+      </Switch>
+    </Shell>
+  );
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+          <Router />
+        </WouterRouter>
+        <Toaster />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;

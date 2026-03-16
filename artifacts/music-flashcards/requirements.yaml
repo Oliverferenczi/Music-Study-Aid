@@ -1,0 +1,14 @@
+packages:
+  "framer-motion": "For smooth card flips, transitions, and premium micro-interactions"
+  "recharts": "For the progress dashboard and study history graphs"
+  "date-fns": "For the exam countdown timer and daily goal date tracking"
+  "canvas-confetti": "For celebratory effects when daily goals are hit or decks are mastered"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility to safely merge Tailwind classes"
+
+images: []
+
+notes:
+  - Application relies heavily on localStorage for state persistence (study queues, progress, settings) as requested (no DB required for content).
+  - Uses AI integration via generated `useEvaluateAnswer` hook for grading.
+  - UI is strictly forced into dark mode with a premium glassmorphism aesthetic.

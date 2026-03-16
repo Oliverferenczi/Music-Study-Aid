@@ -91,6 +91,40 @@ Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used b
 
 Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
 
+### `artifacts/music-flashcards` (`@workspace/music-flashcards`)
+
+React + Vite frontend for the A-Level Edexcel Music flashcard app.
+
+- **Purpose**: Flashcard revision tool for A-Level Music set works and wider listening
+- **Preview path**: `/` (root)
+- **Port**: Uses `PORT` env var (25939 in dev)
+- **Features**:
+  - Exam countdown timer (Monday 8 June 2026)
+  - All 18+ set works across 6 categories with DR T SMITH elements
+  - AI answer evaluation via Claude (Anthropic) — calls `/api/evaluate`
+  - Spaced repetition: incorrect → back in 3, partially correct → back in 5
+  - Progress tracking in localStorage
+  - Daily study goals with ring charts
+  - Dark mode only, glassmorphism design, DM Sans + Outfit fonts
+
+**Key files**:
+- `src/data/flashcardData.ts` — all set works with full DR T SMITH element data
+- `src/pages/Home.tsx` — countdown timer + daily goals dashboard
+- `src/pages/SetWorks.tsx` — browse all decks by category
+- `src/pages/DeckSetup.tsx` — configure study session (element filter, difficulty)
+- `src/pages/Study.tsx` — flashcard study with AI evaluation and spaced repetition
+- `src/pages/Progress.tsx` — progress dashboard with recharts
+- `src/pages/WiderListening.tsx` — wider listening comparison decks
+- `src/components/ElementBadge.tsx` — colour-coded DR T SMITH element badges (uses inline styles from `ELEMENT_COLORS`)
+- `src/hooks/use-study-state.ts` — localStorage progress persistence
+
+**DR T SMITH colour scheme** (all use inline styles via `ELEMENT_COLORS`):
+- D (Dynamics) = red/orange | R (Rhythm) = blue | T1 (Tempo) = purple
+- S (Structure) = green | M (Melody) = yellow | I (Instrumentation) = pink
+- T2 (Tonality) = teal | T3 (Texture) = indigo | H (Harmony) = amber | C (Context) = slate
+
+**API evaluate endpoint**: `POST /api/evaluate` — takes `{question, userAnswer, modelAnswer, element, workTitle}`, returns `{result, score, feedback, modelAnswer}`
+
 ### `scripts` (`@workspace/scripts`)
 
 Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.

@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "A-Level Music Flashcards"
+version = "1.0.0"
+id = "artifacts/music-flashcards"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 25939
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/music-flashcards run dev"
+
+[services.env]
+PORT = "25939"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/music-flashcards", "run", "build"]
+publicDir = "artifacts/music-flashcards/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
