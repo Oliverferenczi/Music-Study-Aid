@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useRoute, useLocation } from "wouter";
 import { useEditableData } from "@/hooks/use-editable-data";
+import { useStudyState, type CardRating } from "@/hooks/use-study-state";
 import { useEvaluateAnswer } from "@workspace/api-client-react";
 import {
   FlaskConical, ChevronRight, ChevronLeft, Loader2, AlertTriangle,
@@ -60,10 +61,11 @@ const CATEGORIES = [
 ] as const;
 
 // ─────────────────────────────────────────────────────────────────────
-// TestByDeck — handles /test/:id direct entry (unchanged flow)
+// TestByDeck — handles /test/:id direct entry
 // ─────────────────────────────────────────────────────────────────────
 function TestByDeck({ deckId }: { deckId: string }) {
   const { getDeck } = useEditableData();
+  const { rateCard } = useStudyState();
   const deck = getDeck(deckId);
   const [, setLocation] = useLocation();
   const evaluateMutation = useEvaluateAnswer();
@@ -74,6 +76,8 @@ function TestByDeck({ deckId }: { deckId: string }) {
   const [selectedLetter, setSelectedLetter] = useState<string>(isWL ? "WL" : "");
   const [numFeatures, setNumFeatures] = useState(3);
   const [answer, setAnswer] = useState("");
+  const [useAI, setUseAI] = useState(false);
+  const [selfRating, setSelfRating] = useState<CardRating | null>(null);
 
   if (!deck) return <div className="text-center py-20 text-muted-foreground">Deck not found.</div>;
 
@@ -101,14 +105,24 @@ function TestByDeck({ deckId }: { deckId: string }) {
 
   const submit = () => {
     if (!answer.trim() || !selectedEl) return;
-    evaluateMutation.mutate({ data: { question, userAnswer: answer, modelAnswer, element: isWL ? "Key Musical Features" : selectedEl.element, workTitle: deck.title } });
+    if (useAI) {
+      evaluateMutation.mutate({ data: { question, userAnswer: answer, modelAnswer, element: isWL ? "Key Musical Features" : selectedEl.element, workTitle: deck.title } });
+    } else {
+      setSelfRating(null);
+    }
     setStep("result");
+  };
+
+  const handleSelfRate = (rating: CardRating) => {
+    setSelfRating(rating);
+    rateCard(deck.id, `${selectedEl?.letter || "WL"}`, rating);
   };
 
   const restart = () => {
     setStep(isWL ? "question" : "setup");
     setAnswer("");
     evaluateMutation.reset();
+    setSelfRating(null);
   };
 
   if (step === "setup" && !isWL) {
@@ -166,14 +180,17 @@ function TestByDeck({ deckId }: { deckId: string }) {
             {isWL ? "Wider Listening" : `${selectedEl?.letter} · ${selectedEl?.element}`}
           </span>
           <h2 className="text-lg font-semibold text-foreground leading-snug">{question}</h2>
-          <p className="text-sm text-muted-foreground mt-1">AI will check your answer against the mark scheme.</p>
         </div>
         <textarea autoFocus value={answer} onChange={(e) => setAnswer(e.target.value)}
           placeholder="Write your answer here..." rows={8}
           className="w-full border border-border rounded-lg p-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary resize-none" />
+        <label className="flex items-center gap-3 p-3 card-panel cursor-pointer hover:bg-muted/30 transition-colors">
+          <input type="checkbox" checked={useAI} onChange={(e) => setUseAI(e.target.checked)} className="w-4 h-4 rounded accent-primary" />
+          <span className="text-sm font-medium text-foreground">Use AI to check my answer</span>
+        </label>
         <button onClick={submit} disabled={!answer.trim()}
           className="w-full btn-primary disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2">
-          Check my answer <ChevronRight className="w-4 h-4" />
+          Submit <ChevronRight className="w-4 h-4" />
         </button>
       </div>
     );
@@ -188,17 +205,29 @@ function TestByDeck({ deckId }: { deckId: string }) {
       <button onClick={restart} className="text-sm text-primary font-medium hover:underline flex items-center gap-1">
         <ChevronLeft className="w-3.5 h-3.5" /> Try another
       </button>
-      {isPending ? (
-        <MarkingLoader timedOut={timedOut} onRetry={restart} />
-      ) : eval_ ? (
+      {useAI ? (
+        isPending ? (
+          <MarkingLoader timedOut={timedOut} onRetry={restart} />
+        ) : eval_ ? (
+          <>
+            <ScoreCard eval_={eval_} answer={answer} />
+            <RatingButtons onRate={handleSelfRate} />
+            <MarkScheme features={isWL ? selectedEl?.features : selectedEl?.features.slice(0, numFeatures)} />
+            <button onClick={restart} className="w-full btn-secondary">
+              {isWL ? "Test again" : "Test another element"}
+            </button>
+          </>
+        ) : null
+      ) : (
         <>
-          <ScoreCard eval_={eval_} answer={answer} />
+          <SelfRateCard answer={answer} modelAnswer={modelAnswer} />
+          <RatingButtons onRate={handleSelfRate} />
           <MarkScheme features={isWL ? selectedEl?.features : selectedEl?.features.slice(0, numFeatures)} />
           <button onClick={restart} className="w-full btn-secondary">
             {isWL ? "Test again" : "Test another element"}
           </button>
         </>
-      ) : null}
+      )}
     </div>
   );
 }
@@ -221,11 +250,13 @@ interface SessionResult {
 
 function MultiDeckSession({ config, onFinish }: { config: SessionConfig; onFinish: () => void }) {
   const { getDeck } = useEditableData();
+  const { rateCard } = useStudyState();
   const evaluateMutation = useEvaluateAnswer();
 
   const [idx, setIdx] = useState(0);
   const [step, setStep] = useState<"question" | "result">("question");
   const [answer, setAnswer] = useState("");
+  const [useAI, setUseAI] = useState(false);
   const [results, setResults] = useState<SessionResult[]>([]);
 
   const deckId = config.deckIds[idx];
@@ -265,8 +296,15 @@ function MultiDeckSession({ config, onFinish }: { config: SessionConfig; onFinis
 
   const submit = () => {
     if (!answer.trim() || !selectedEl) return;
-    evaluateMutation.mutate({ data: { question, userAnswer: answer, modelAnswer, element: isWL ? "Key Musical Features" : selectedEl.element, workTitle: deck.title } });
+    if (useAI) {
+      evaluateMutation.mutate({ data: { question, userAnswer: answer, modelAnswer, element: isWL ? "Key Musical Features" : selectedEl.element, workTitle: deck.title } });
+    }
     setStep("result");
+  };
+
+  const handleSelfRate = (rating: CardRating) => {
+    rateCard(deck.id, config.elementLetter, rating);
+    next();
   };
 
   const next = () => {
@@ -313,27 +351,39 @@ function MultiDeckSession({ config, onFinish }: { config: SessionConfig; onFinis
               </span>
             )}
             <p className="text-sm font-medium mt-3 text-foreground">{question}</p>
-            <p className="text-xs text-muted-foreground mt-0.5">AI will mark your answer.</p>
           </div>
           <textarea autoFocus value={answer} onChange={(e) => setAnswer(e.target.value)}
             placeholder="Write your answer here..." rows={8}
             className="w-full border border-border rounded-lg p-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary resize-none" />
+          <label className="flex items-center gap-3 p-3 card-panel cursor-pointer hover:bg-muted/30 transition-colors">
+            <input type="checkbox" checked={useAI} onChange={(e) => setUseAI(e.target.checked)} className="w-4 h-4 rounded accent-primary" />
+            <span className="text-sm font-medium text-foreground">Use AI to check my answer</span>
+          </label>
           <button onClick={submit} disabled={!answer.trim()}
             className="w-full btn-primary disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2">
-            Check my answer <ChevronRight className="w-4 h-4" />
+            Submit <ChevronRight className="w-4 h-4" />
           </button>
         </>
-      ) : isPending ? (
-        <MarkingLoader timedOut={timedOut} onRetry={() => { evaluateMutation.reset(); setStep("question"); setAnswer(""); }} />
-      ) : eval_ ? (
+      ) : useAI ? (
+        isPending ? (
+          <MarkingLoader timedOut={timedOut} onRetry={() => { evaluateMutation.reset(); setStep("question"); setAnswer(""); }} />
+        ) : eval_ ? (
+          <>
+            <ScoreCard eval_={eval_} answer={answer} />
+            <RatingButtons onRate={handleSelfRate} />
+            <MarkScheme features={isWL ? selectedEl?.features : selectedEl?.features.slice(0, config.numFeatures)} />
+            <button onClick={next} className="w-full btn-primary flex items-center justify-center gap-2">
+              {isLast ? "See summary" : "Next piece"} <ChevronRight className="w-4 h-4" />
+            </button>
+          </>
+        ) : null
+      ) : (
         <>
-          <ScoreCard eval_={eval_} answer={answer} />
+          <SelfRateCard answer={answer} modelAnswer={modelAnswer} />
+          <RatingButtons onRate={handleSelfRate} />
           <MarkScheme features={isWL ? selectedEl?.features : selectedEl?.features.slice(0, config.numFeatures)} />
-          <button onClick={next} className="w-full btn-primary flex items-center justify-center gap-2">
-            {isLast ? "See summary" : "Next piece"} <ChevronRight className="w-4 h-4" />
-          </button>
         </>
-      ) : null}
+      )}
     </div>
   );
 }
@@ -646,6 +696,50 @@ export default function Test() {
 // ─────────────────────────────────────────────────────────────────────
 // Shared result sub-components
 // ─────────────────────────────────────────────────────────────────────
+function SelfRateCard({ answer, modelAnswer }: { answer: string; modelAnswer: string }) {
+  return (
+    <div className="space-y-4">
+      <div className="card-panel p-4">
+        <p className="section-label mb-2">Your answer</p>
+        <p className="text-sm text-foreground whitespace-pre-wrap">{answer}</p>
+      </div>
+      <div className="card-panel p-4">
+        <p className="section-label mb-2">Model answer</p>
+        <p className="text-sm text-foreground whitespace-pre-wrap">{modelAnswer}</p>
+      </div>
+      <p className="text-sm text-muted-foreground text-center">Compare your answer to the model answer and rate yourself below.</p>
+    </div>
+  );
+}
+
+function RatingButtons({ onRate }: { onRate: (rating: CardRating) => void }) {
+  return (
+    <div className="grid grid-cols-3 gap-2">
+      <button
+        onClick={() => onRate("confident")}
+        className="py-3 px-2 rounded-lg border border-border hover:border-emerald-300 hover:bg-emerald-50 transition-all text-center group"
+      >
+        <div className="text-2xl mb-1">✓</div>
+        <p className="text-xs font-medium text-foreground group-hover:text-emerald-700">Nailed it</p>
+      </button>
+      <button
+        onClick={() => onRate("nearly")}
+        className="py-3 px-2 rounded-lg border border-border hover:border-amber-300 hover:bg-amber-50 transition-all text-center group"
+      >
+        <div className="text-2xl mb-1">≈</div>
+        <p className="text-xs font-medium text-foreground group-hover:text-amber-700">Almost</p>
+      </button>
+      <button
+        onClick={() => onRate("notyet")}
+        className="py-3 px-2 rounded-lg border border-border hover:border-red-300 hover:bg-red-50 transition-all text-center group"
+      >
+        <div className="text-2xl mb-1">✗</div>
+        <p className="text-xs font-medium text-foreground group-hover:text-red-700">Not yet</p>
+      </button>
+    </div>
+  );
+}
+
 function ScoreCard({ eval_, answer }: { eval_: { result: string; score: number; feedback: string }; answer: string }) {
   return (
     <div className={cn("card-panel p-5 flex items-start gap-4", {
