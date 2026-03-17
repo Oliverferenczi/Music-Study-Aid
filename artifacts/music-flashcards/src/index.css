@@ -1,11 +1,11 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Outfit:wght@100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
 @theme inline {
-  --font-sans: 'DM Sans', sans-serif;
-  --font-display: 'Outfit', sans-serif;
+  --font-sans: 'Inter', sans-serif;
+  --font-display: 'Lora', serif;
 
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
@@ -38,73 +38,49 @@
   --color-warning: hsl(var(--warning));
   --color-warning-foreground: hsl(var(--warning-foreground));
 
-  /* DR T SMITH Element Colors */
-  --color-element-d: hsl(var(--element-d));
-  --color-element-r: hsl(var(--element-r));
-  --color-element-t1: hsl(var(--element-t1));
-  --color-element-s: hsl(var(--element-s));
-  --color-element-m: hsl(var(--element-m));
-  --color-element-i: hsl(var(--element-i));
-  --color-element-t2: hsl(var(--element-t2));
-  --color-element-t3: hsl(var(--element-t3));
-  --color-element-h: hsl(var(--element-h));
-  --color-element-c: hsl(var(--element-c));
-
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.5rem;
-  --radius-2xl: 2rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
 }
 
 :root {
-  /* Forced Dark Mode Theme - Deep, rich, slightly cool-tinted darks */
-  --background: 240 10% 4%;
-  --foreground: 0 0% 98%;
+  /* Clean White Theme */
+  --background: 0 0% 98%;
+  --foreground: 224 30% 12%;
   
-  --card: 240 10% 8%;
-  --card-foreground: 0 0% 98%;
-  --card-border: 240 10% 15%;
+  --card: 0 0% 100%;
+  --card-foreground: 224 30% 12%;
+  --card-border: 220 13% 91%;
   
-  --popover: 240 10% 8%;
-  --popover-foreground: 0 0% 98%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 224 30% 12%;
   
-  --primary: 221 83% 53%;
-  --primary-foreground: 210 40% 98%;
+  --primary: 237 64% 53%;
+  --primary-foreground: 0 0% 100%;
   
-  --secondary: 240 10% 12%;
-  --secondary-foreground: 0 0% 98%;
+  --secondary: 220 14% 96%;
+  --secondary-foreground: 224 30% 12%;
   
-  --muted: 240 10% 15%;
-  --muted-foreground: 240 5% 65%;
+  --muted: 220 14% 96%;
+  --muted-foreground: 220 9% 46%;
   
-  --accent: 262 83% 58%;
-  --accent-foreground: 210 40% 98%;
+  --accent: 237 64% 53%;
+  --accent-foreground: 0 0% 100%;
   
-  --destructive: 0 84% 60%;
-  --destructive-foreground: 210 40% 98%;
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
 
-  --success: 142 71% 45%;
-  --success-foreground: 0 0% 10%;
+  --success: 142 69% 38%;
+  --success-foreground: 0 0% 100%;
 
-  --warning: 38 92% 50%;
-  --warning-foreground: 0 0% 10%;
+  --warning: 38 92% 45%;
+  --warning-foreground: 0 0% 100%;
   
-  --border: 240 10% 15%;
-  --input: 240 10% 15%;
-  --ring: 221 83% 53%;
-
-  /* DR T SMITH Colors */
-  --element-d: 15 85% 55%;  /* Dynamics - Red/Orange */
-  --element-r: 210 90% 55%; /* Rhythm - Blue */
-  --element-t1: 270 80% 65%; /* Tempo - Purple */
-  --element-s: 140 70% 45%; /* Structure - Green */
-  --element-m: 45 95% 55%;  /* Melody - Yellow */
-  --element-i: 330 85% 65%; /* Instrumentation - Pink */
-  --element-t2: 180 80% 45%; /* Tonality - Teal */
-  --element-t3: 240 80% 65%; /* Texture - Indigo */
-  --element-h: 30 95% 55%;  /* Harmony - Amber */
-  --element-c: 215 20% 60%; /* Context - Slate */
+  --border: 220 13% 91%;
+  --input: 220 13% 91%;
+  --ring: 237 64% 53%;
 }
 
 @layer base {
@@ -113,9 +89,7 @@
   }
 
   body {
-    @apply font-sans antialiased bg-background text-foreground selection:bg-primary/30;
-    /* Subtle noise texture for premium feel */
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+    @apply font-sans antialiased bg-background text-foreground;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -124,31 +98,37 @@
 }
 
 @layer utilities {
-  .glass-panel {
-    @apply bg-card/60 backdrop-blur-xl border border-white/5 shadow-2xl shadow-black/40;
+  .card-panel {
+    @apply bg-white border border-border rounded-xl shadow-sm;
   }
-  
-  .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-white to-white/60;
+
+  .card-hover {
+    @apply hover:shadow-md hover:border-primary/30 transition-all duration-200;
   }
   
   .text-gradient-primary {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent;
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-indigo-400;
+  }
+
+  .badge-element {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold;
+  }
+
+  .btn-primary {
+    @apply bg-primary text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-primary/90 transition-colors;
+  }
+
+  .btn-secondary {
+    @apply bg-secondary text-foreground px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-border transition-colors;
+  }
+
+  .section-label {
+    @apply text-xs font-semibold text-muted-foreground uppercase tracking-widest;
   }
 }
 
-/* Custom Scrollbar for dark theme */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: hsl(var(--muted));
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground));
-}
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #9ca3af; }

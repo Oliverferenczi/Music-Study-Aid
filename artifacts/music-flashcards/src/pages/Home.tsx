@@ -1,207 +1,241 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "wouter";
-import { differenceInDays, differenceInHours, differenceInMinutes, differenceInSeconds } from "date-fns";
-import { BookOpen, Headphones, Trophy, Play, ArrowRight } from "lucide-react";
-import { useStudyState } from "@/hooks/use-study-state";
 import { flashcardData } from "@/data/flashcardData";
-import { motion } from "framer-motion";
-
-const EXAM_DATE = new Date('2026-06-08T09:00:00');
+import { useStudyState } from "@/hooks/use-study-state";
+import { BookOpen, FlaskConical, BarChart2, Clock, Flame, Target, ChevronRight } from "lucide-react";
 
 function getTimeLeft() {
+  const exam = new Date("2026-06-08T09:00:00");
   const now = new Date();
-  if (now >= EXAM_DATE) return { days: 0, hours: 0, minutes: 0, seconds: 0 };
+  const diff = exam.getTime() - now.getTime();
+  if (diff <= 0) return { days: 0, hours: 0, minutes: 0, seconds: 0, total: 0 };
   return {
-    days: differenceInDays(EXAM_DATE, now),
-    hours: differenceInHours(EXAM_DATE, now) % 24,
-    minutes: differenceInMinutes(EXAM_DATE, now) % 60,
-    seconds: differenceInSeconds(EXAM_DATE, now) % 60,
+    days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+    hours: Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
+    minutes: Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)),
+    seconds: Math.floor((diff % (1000 * 60)) / 1000),
+    total: diff,
   };
 }
 
-function CountdownTimer() {
-  const [timeLeft, setTimeLeft] = useState(getTimeLeft);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft(getTimeLeft());
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
+function CountdownBlock({ value, label }: { value: number; label: string }) {
   return (
-    <div className="glass-panel p-6 rounded-3xl relative overflow-hidden group">
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-accent/10 opacity-50 transition-opacity group-hover:opacity-100" />
-      <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
-        <div>
-          <h2 className="text-sm font-semibold text-primary uppercase tracking-widest mb-1">A-Level Music Exam</h2>
-          <p className="text-2xl md:text-3xl font-display font-bold text-foreground">Monday 8 June 2026</p>
-        </div>
-        
-        <div className="flex gap-4 text-center">
-          {[
-            { label: 'Days', value: timeLeft.days },
-            { label: 'Hours', value: timeLeft.hours },
-            { label: 'Mins', value: timeLeft.minutes },
-            { label: 'Secs', value: timeLeft.seconds },
-          ].map((item) => (
-            <div key={item.label} className="flex flex-col items-center">
-              <div className="w-16 h-16 md:w-20 md:h-20 bg-card rounded-2xl border border-white/10 flex items-center justify-center text-2xl md:text-4xl font-display font-bold text-foreground shadow-inner">
-                {String(item.value).padStart(2, '0')}
-              </div>
-              <span className="text-xs text-muted-foreground mt-2 font-medium uppercase tracking-wider">{item.label}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function GoalRing({ progress, target, label, color }: { progress: number, target: number, label: string, color: string }) {
-  const percentage = Math.min(100, Math.round((progress / target) * 100));
-  const radius = 36;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (percentage / 100) * circumference;
-
-  return (
-    <div className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 border border-white/5">
-      <div className="relative w-20 h-20 flex items-center justify-center">
-        <svg className="w-full h-full transform -rotate-90">
-          <circle 
-            cx="40" cy="40" r={radius} 
-            stroke="currentColor" 
-            strokeWidth="6" 
-            fill="transparent" 
-            className="text-white/10" 
-          />
-          <motion.circle 
-            cx="40" cy="40" r={radius} 
-            stroke="currentColor" 
-            strokeWidth="6" 
-            fill="transparent" 
-            className={color}
-            strokeDasharray={circumference}
-            initial={{ strokeDashoffset: circumference }}
-            animate={{ strokeDashoffset }}
-            transition={{ duration: 1, ease: "easeOut" }}
-            strokeLinecap="round"
-          />
-        </svg>
-        <div className="absolute flex flex-col items-center justify-center">
-          <span className="text-lg font-bold font-display">{percentage}%</span>
-        </div>
-      </div>
-      <div>
-        <h4 className="font-medium text-foreground">{label}</h4>
-        <p className="text-sm text-muted-foreground mt-1">
-          {progress} / {target} mins
-        </p>
-      </div>
+    <div className="flex flex-col items-center">
+      <span className="text-3xl md:text-4xl font-display font-bold text-foreground tabular-nums">
+        {String(value).padStart(2, "0")}
+      </span>
+      <span className="text-[10px] text-muted-foreground uppercase tracking-widest mt-1">{label}</span>
     </div>
   );
 }
 
 export default function Home() {
-  const { goals, progress } = useStudyState();
-  
-  // Calculate total stats
-  let totalCards = 0;
-  let masteredCards = 0;
-  
-  flashcardData.forEach(deck => {
-    const deckCards = deck.elements.reduce((acc, el) => acc + el.features.length, 0);
-    totalCards += deckCards;
-    
-    if (progress[deck.id]) {
-      Object.values(progress[deck.id].cards).forEach(card => {
-        if (card.masteryLevel >= 3) masteredCards++;
-      });
-    }
+  const [timeLeft, setTimeLeft] = useState(getTimeLeft());
+  const { getDeckStats, getDeckCompleteness } = useStudyState();
+
+  useEffect(() => {
+    const id = setInterval(() => setTimeLeft(getTimeLeft()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  // Overall stats
+  let totalElements = 0;
+  let confidentCount = 0;
+  let nearlyCount = 0;
+  let notyetCount = 0;
+  let unseenCount = 0;
+
+  flashcardData.forEach((deck) => {
+    const n = deck.elements.length;
+    totalElements += n;
+    const s = getDeckStats(deck.id, n);
+    confidentCount += s.confident;
+    nearlyCount += s.nearly;
+    notyetCount += s.notyet;
+    unseenCount += s.unseen;
+  });
+
+  const overallPct = totalElements > 0
+    ? Math.round(((confidentCount + nearlyCount * 0.5) / totalElements) * 100)
+    : 0;
+
+  const urgencyDays = timeLeft.days;
+  let urgencyMsg = "";
+  let urgencyColor = "text-success";
+  if (urgencyDays < 14) { urgencyMsg = "Final push — make every session count."; urgencyColor = "text-destructive"; }
+  else if (urgencyDays < 30) { urgencyMsg = "Getting close. Prioritise your weakest works."; urgencyColor = "text-warning"; }
+  else { urgencyMsg = "Good time to build strong foundations."; urgencyColor = "text-success"; }
+
+  // Category completeness summary
+  const categories = [
+    "Vocal Music", "Instrumental Music", "Music for Film",
+    "Popular Music & Jazz", "Fusions", "New Directions"
+  ] as const;
+
+  const catStats = categories.map((cat) => {
+    const decks = flashcardData.filter((d) => d.category === cat);
+    const totalEl = decks.reduce((a, d) => a + d.elements.length, 0);
+    let score = 0;
+    decks.forEach((d) => {
+      const s = getDeckStats(d.id, d.elements.length);
+      score += s.confident + s.nearly * 0.5;
+    });
+    const pct = totalEl > 0 ? Math.round((score / totalEl) * 100) : 0;
+    return { cat, pct, totalEl };
   });
 
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="space-y-8">
+      {/* Header */}
       <header>
-        <h1 className="text-4xl md:text-5xl font-display font-bold text-foreground">Welcome back.</h1>
-        <p className="text-muted-foreground mt-2 text-lg">Time to master your set works.</p>
+        <h1 className="text-3xl font-display font-bold text-foreground">Welcome back.</h1>
+        <p className="text-muted-foreground mt-1">A-Level Music — time to revise.</p>
       </header>
 
-      <CountdownTimer />
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Main Actions */}
-        <div className="lg:col-span-2 space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <Link 
-              href="/set-works" 
-              className="group block p-8 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/20 hover:border-primary/50 transition-all duration-300 hover:-translate-y-1 shadow-lg hover:shadow-primary/20"
-            >
-              <div className="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center mb-6 shadow-lg shadow-primary/30 group-hover:scale-110 transition-transform">
-                <BookOpen className="w-6 h-6 text-white" />
-              </div>
-              <h3 className="text-2xl font-display font-bold text-foreground mb-2">Set Works</h3>
-              <p className="text-muted-foreground mb-6 line-clamp-2">Study DR T SMITH features for all 18 set works.</p>
-              <div className="flex items-center text-primary font-medium group-hover:gap-2 transition-all">
-                Browse Decks <ArrowRight className="w-4 h-4 ml-1" />
-              </div>
-            </Link>
-
-            <Link 
-              href="/wider-listening" 
-              className="group block p-8 rounded-3xl bg-gradient-to-br from-accent/20 to-accent/5 border border-accent/20 hover:border-accent/50 transition-all duration-300 hover:-translate-y-1 shadow-lg hover:shadow-accent/20"
-            >
-              <div className="w-12 h-12 rounded-2xl bg-accent flex items-center justify-center mb-6 shadow-lg shadow-accent/30 group-hover:scale-110 transition-transform">
-                <Headphones className="w-6 h-6 text-white" />
-              </div>
-              <h3 className="text-2xl font-display font-bold text-foreground mb-2">Wider Listening</h3>
-              <p className="text-muted-foreground mb-6 line-clamp-2">Compare and contrast pieces for Question 6.</p>
-              <div className="flex items-center text-accent font-medium group-hover:gap-2 transition-all">
-                Start Studying <ArrowRight className="w-4 h-4 ml-1" />
-              </div>
-            </Link>
+      {/* Exam Countdown */}
+      <div className="card-panel p-6">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <p className="section-label">Exam Countdown</p>
+            <p className="text-sm text-foreground font-medium mt-0.5">Edexcel Music — Monday 8 June 2026</p>
+          </div>
+          <div className={`text-xs font-semibold px-3 py-1.5 rounded-full bg-muted ${urgencyColor}`}>
+            {urgencyDays < 14 ? "Urgent" : urgencyDays < 30 ? "Soon" : "On track"}
           </div>
         </div>
 
-        {/* Sidebar Widgets */}
-        <div className="space-y-6">
-          <div className="glass-panel p-6 rounded-3xl">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-bold font-display">Daily Goals</h3>
-            </div>
-            <div className="space-y-4">
-              <GoalRing 
-                progress={goals.setWorksProgress} 
-                target={goals.setWorksMinutes} 
-                label="Set Works" 
-                color="text-primary" 
-              />
-              <GoalRing 
-                progress={goals.widerListeningProgress} 
-                target={goals.widerListeningMinutes} 
-                label="Wider Listening" 
-                color="text-accent" 
-              />
-            </div>
-          </div>
+        <div className="flex items-center gap-6 py-2">
+          <CountdownBlock value={timeLeft.days} label="days" />
+          <span className="text-2xl text-muted-foreground font-light">:</span>
+          <CountdownBlock value={timeLeft.hours} label="hours" />
+          <span className="text-2xl text-muted-foreground font-light">:</span>
+          <CountdownBlock value={timeLeft.minutes} label="mins" />
+          <span className="text-2xl text-muted-foreground font-light">:</span>
+          <CountdownBlock value={timeLeft.seconds} label="secs" />
+        </div>
 
-          <div className="glass-panel p-6 rounded-3xl bg-gradient-to-br from-success/10 to-transparent">
-            <div className="flex items-start gap-4">
-              <div className="p-3 bg-success/20 rounded-xl">
-                <Trophy className="w-6 h-6 text-success" />
-              </div>
-              <div>
-                <h4 className="font-bold text-foreground text-lg">{masteredCards} <span className="text-muted-foreground text-sm font-normal">/ {totalCards}</span></h4>
-                <p className="text-sm font-medium text-success mt-1">Cards Mastered</p>
-              </div>
-            </div>
-            <div className="mt-4 w-full h-2 bg-black/20 rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-success rounded-full" 
-                style={{ width: `${Math.min(100, (masteredCards/totalCards)*100)}%` }} 
-              />
-            </div>
+        <p className={`text-sm mt-3 font-medium ${urgencyColor}`}>{urgencyMsg}</p>
+      </div>
+
+      {/* Quick actions */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <Link href="/set-works" className="card-panel card-hover p-5 group flex items-start gap-4">
+          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/20 transition-colors">
+            <BookOpen className="w-5 h-5 text-primary" />
           </div>
+          <div className="flex-1 min-w-0">
+            <h3 className="font-semibold text-foreground">Set Works</h3>
+            <p className="text-sm text-muted-foreground mt-0.5">Memorise DR T SMITH elements</p>
+          </div>
+          <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors mt-1" />
+        </Link>
+
+        <Link href="/test" className="card-panel card-hover p-5 group flex items-start gap-4">
+          <div className="w-10 h-10 rounded-lg bg-indigo-50 flex items-center justify-center shrink-0 group-hover:bg-indigo-100 transition-colors">
+            <FlaskConical className="w-5 h-5 text-indigo-600" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <h3 className="font-semibold text-foreground">Test Mode</h3>
+            <p className="text-sm text-muted-foreground mt-0.5">AI checks your recall</p>
+          </div>
+          <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-indigo-600 transition-colors mt-1" />
+        </Link>
+
+        <Link href="/progress" className="card-panel card-hover p-5 group flex items-start gap-4">
+          <div className="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center shrink-0 group-hover:bg-emerald-100 transition-colors">
+            <BarChart2 className="w-5 h-5 text-emerald-600" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <h3 className="font-semibold text-foreground">Progress</h3>
+            <p className="text-sm text-muted-foreground mt-0.5">Track your mastery</p>
+          </div>
+          <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-emerald-600 transition-colors mt-1" />
+        </Link>
+      </div>
+
+      {/* Stats row */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="card-panel p-4">
+          <div className="flex items-center gap-2 mb-2">
+            <Target className="w-4 h-4 text-primary" />
+            <span className="section-label">Overall</span>
+          </div>
+          <p className="text-2xl font-display font-bold">{overallPct}%</p>
+          <p className="text-xs text-muted-foreground mt-0.5">completion</p>
+        </div>
+        <div className="card-panel p-4">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+            <span className="section-label">Confident</span>
+          </div>
+          <p className="text-2xl font-display font-bold text-emerald-600">{confidentCount}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">of {totalElements} elements</p>
+        </div>
+        <div className="card-panel p-4">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="w-2 h-2 rounded-full bg-amber-500 inline-block"></span>
+            <span className="section-label">Shaky</span>
+          </div>
+          <p className="text-2xl font-display font-bold text-amber-600">{nearlyCount}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">need more work</p>
+        </div>
+        <div className="card-panel p-4">
+          <div className="flex items-center gap-2 mb-2">
+            <Flame className="w-4 h-4 text-muted-foreground" />
+            <span className="section-label">Untouched</span>
+          </div>
+          <p className="text-2xl font-display font-bold text-muted-foreground">{unseenCount}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">not yet studied</p>
+        </div>
+      </div>
+
+      {/* Category progress */}
+      <div className="card-panel p-6">
+        <div className="flex items-center gap-2 mb-5">
+          <BarChart2 className="w-4 h-4 text-primary" />
+          <h2 className="font-semibold text-foreground">Progress by Category</h2>
+        </div>
+        <div className="space-y-4">
+          {catStats.map(({ cat, pct }) => (
+            <div key={cat}>
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-sm font-medium text-foreground">{cat}</span>
+                <span className="text-sm font-semibold text-primary">{pct}%</span>
+              </div>
+              <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-primary rounded-full transition-all duration-700"
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {overallPct < 50 && (
+          <div className="mt-5 pt-4 border-t border-border">
+            <p className="text-sm text-muted-foreground">
+              <span className="font-semibold text-foreground">Tip: </span>
+              Focus on {catStats.sort((a, b) => a.pct - b.pct)[0].cat} — it's your weakest category right now.
+            </p>
+          </div>
+        )}
+      </div>
+
+      {/* Days to exam urgency */}
+      <div className="card-panel p-5 flex items-center gap-4">
+        <Clock className="w-5 h-5 text-muted-foreground shrink-0" />
+        <div>
+          <p className="text-sm font-medium text-foreground">
+            {urgencyDays} days left — that's{" "}
+            <span className="font-semibold text-primary">
+              {Math.floor(urgencyDays * (totalElements - confidentCount) / Math.max(urgencyDays, 1))} elements
+            </span>{" "}
+            you still need to get confident on.
+          </p>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            {confidentCount} elements mastered · {totalElements - confidentCount} remaining
+          </p>
         </div>
       </div>
     </div>

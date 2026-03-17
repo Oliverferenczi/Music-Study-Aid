@@ -1,137 +1,169 @@
 import { useState } from "react";
 import { useRoute, useLocation } from "wouter";
-import { getDeckById, ELEMENT_COLORS } from "@/data/flashcardData";
-import { ElementBadge } from "@/components/ElementBadge";
-import { Play, ArrowLeft, Settings2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useEditableData } from "@/hooks/use-editable-data";
+import { ELEMENT_COLORS } from "@/data/flashcardData";
+import { useStudyState } from "@/hooks/use-study-state";
+import { ChevronRight, Shuffle, AlignJustify, Repeat2, FlaskConical } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+type StudyMode = "memory" | "linear" | "spaced";
 
 export default function DeckSetup() {
   const [, params] = useRoute("/decks/:id");
   const [, setLocation] = useLocation();
-  const deck = getDeckById(params?.id || "");
+  const { getDeck } = useEditableData();
+  const { getDeckStats, getCardRating } = useStudyState();
+  const deck = getDeck(params?.id ?? "");
 
+  const [mode, setMode] = useState<StudyMode>("memory");
   const [selectedElements, setSelectedElements] = useState<string[]>(
-    deck ? deck.elements.map(e => e.element) : []
+    deck ? deck.elements.map((e) => e.letter) : []
   );
-  const [cardsPerElement, setCardsPerElement] = useState<number>(2);
 
-  if (!deck) return <div className="text-center py-20 text-muted-foreground">Deck not found</div>;
+  if (!deck) return <div className="text-center py-20 text-muted-foreground">Deck not found.</div>;
 
-  const toggleElement = (el: string) => {
-    setSelectedElements(prev => 
-      prev.includes(el) ? prev.filter(e => e !== el) : [...prev, el]
+  const stats = getDeckStats(deck.id, deck.elements.length);
+
+  const toggleEl = (letter: string) => {
+    setSelectedElements((prev) =>
+      prev.includes(letter) ? prev.filter((l) => l !== letter) : [...prev, letter]
     );
   };
 
-  const startStudy = () => {
-    // We pass config via URL params to keep it simple and shareable
-    const query = new URLSearchParams();
-    query.set('elements', selectedElements.join(','));
-    query.set('limit', cardsPerElement.toString());
-    setLocation(`/study/${deck.id}?${query.toString()}`);
+  const start = () => {
+    const q = new URLSearchParams();
+    q.set("elements", selectedElements.join(","));
+    q.set("mode", mode);
+    setLocation(`/study/${deck.id}?${q.toString()}`);
   };
 
+  const modes: { id: StudyMode; label: string; desc: string; icon: typeof Shuffle }[] = [
+    { id: "memory", label: "Memory", desc: "Cards in random order. Go through each once.", icon: Shuffle },
+    { id: "linear", label: "Linear", desc: "Cards in element order D→R→T→S→M→I→T→T→H→C.", icon: AlignJustify },
+    { id: "spaced", label: "Spaced", desc: "Uncertain cards repeat until you're confident.", icon: Repeat2 },
+  ];
+
   return (
-    <div className="max-w-3xl mx-auto space-y-8 animate-in fade-in duration-500">
-      <button 
-        onClick={() => setLocation(-1 as any)} 
-        className="flex items-center text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-      >
-        <ArrowLeft className="w-4 h-4 mr-1" /> Back
+    <div className="max-w-2xl mx-auto space-y-6">
+      {/* Breadcrumb */}
+      <button onClick={() => setLocation(-1 as any)} className="text-sm text-primary hover:underline font-medium flex items-center gap-1">
+        Back
       </button>
 
-      <header className="glass-panel p-8 rounded-3xl text-center relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent pointer-events-none" />
-        <div className="relative z-10">
-          <p className="text-sm font-bold text-primary uppercase tracking-widest mb-3">{deck.composer}</p>
-          <h1 className="text-3xl md:text-5xl font-display font-bold text-foreground mb-4">{deck.title}</h1>
-          <p className="text-muted-foreground text-lg max-w-xl mx-auto">Configure your study session. Choose which musical elements to focus on.</p>
+      {/* Title */}
+      <div className="card-panel p-6">
+        <p className="section-label mb-1">{deck.composer}</p>
+        <h1 className="text-xl font-display font-bold leading-snug">
+          {deck.title.replace(`${deck.composer} – `, "")}
+        </h1>
+        <div className="flex gap-4 mt-4 text-sm">
+          <span className="text-emerald-600 font-semibold">{stats.confident} confident</span>
+          <span className="text-amber-600 font-semibold">{stats.nearly} shaky</span>
+          <span className="text-muted-foreground font-semibold">{stats.unseen} unseen</span>
         </div>
-      </header>
-
-      <div className="grid gap-8 md:grid-cols-2">
-        <section className="glass-panel p-6 rounded-3xl space-y-6">
-          <div className="flex items-center gap-3 border-b border-white/10 pb-4">
-            <Settings2 className="w-5 h-5 text-primary" />
-            <h2 className="text-xl font-display font-bold">Study Settings</h2>
-          </div>
-          
-          <div className="space-y-4">
-            <label className="block text-sm font-medium text-foreground">Features to recall per element</label>
-            <div className="flex gap-3">
-              {[1, 2, 3, 4].map(num => (
-                <button
-                  key={num}
-                  onClick={() => setCardsPerElement(num)}
-                  className={cn(
-                    "flex-1 py-3 rounded-xl font-bold transition-all duration-200 border",
-                    cardsPerElement === num 
-                      ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/20" 
-                      : "bg-black/20 text-muted-foreground border-white/10 hover:bg-white/5 hover:text-foreground"
-                  )}
-                >
-                  {num}
-                </button>
-              ))}
-            </div>
-            <p className="text-xs text-muted-foreground mt-2">
-              How many specific features you need to name for a flashcard to be marked correct.
-            </p>
-          </div>
-        </section>
-
-        <section className="glass-panel p-6 rounded-3xl space-y-6">
-           <div className="flex items-center justify-between border-b border-white/10 pb-4">
-            <h2 className="text-xl font-display font-bold">Elements</h2>
-            <button 
-              onClick={() => setSelectedElements(deck.elements.map(e => e.element))}
-              className="text-xs font-medium text-primary hover:underline"
-            >
-              Select All
-            </button>
-          </div>
-          
-          <div className="flex flex-wrap gap-3">
-            {deck.elements.map(el => {
-              const isSelected = selectedElements.includes(el.element);
-              const colors = ELEMENT_COLORS[el.letter];
-              
-              return (
-                <button
-                  key={el.element}
-                  onClick={() => toggleElement(el.element)}
-                  className="px-4 py-2 rounded-xl text-sm font-bold border transition-all duration-200 flex items-center gap-2"
-                  style={isSelected && colors ? {
-                    backgroundColor: colors.bg,
-                    color: colors.text,
-                    borderColor: colors.border,
-                  } : {
-                    backgroundColor: "rgba(0,0,0,0.2)",
-                    color: "#6b7280",
-                    borderColor: "rgba(255,255,255,0.05)",
-                  }}
-                >
-                  <span style={{ opacity: isSelected ? 1 : 0.6 }}>{el.letter}</span>
-                  {el.element}
-                  <span className="ml-1 text-[10px] py-0.5 px-1.5 rounded-md bg-black/20">{el.features.length}</span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
       </div>
 
-      <div className="flex justify-center pt-4">
-        <Button 
-          size="lg" 
-          onClick={startStudy}
+      {/* Mode selection */}
+      <div>
+        <p className="section-label mb-3">Practice Mode</p>
+        <div className="grid grid-cols-3 gap-3">
+          {modes.map(({ id, label, desc, icon: Icon }) => (
+            <button
+              key={id}
+              onClick={() => setMode(id)}
+              className={cn(
+                "card-panel p-4 text-left transition-all",
+                mode === id ? "border-primary ring-1 ring-primary" : "hover:border-primary/40"
+              )}
+            >
+              <Icon className={cn("w-4 h-4 mb-2", mode === id ? "text-primary" : "text-muted-foreground")} />
+              <p className={cn("font-semibold text-sm", mode === id ? "text-primary" : "text-foreground")}>{label}</p>
+              <p className="text-[11px] text-muted-foreground mt-1 leading-snug">{desc}</p>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Element selection */}
+      <div>
+        <div className="flex items-center justify-between mb-3">
+          <p className="section-label">Elements to Study</p>
+          <button
+            onClick={() =>
+              setSelectedElements(
+                selectedElements.length === deck.elements.length ? [] : deck.elements.map((e) => e.letter)
+              )
+            }
+            className="text-xs text-primary hover:underline font-medium"
+          >
+            {selectedElements.length === deck.elements.length ? "Deselect all" : "Select all"}
+          </button>
+        </div>
+        <div className="space-y-2">
+          {deck.elements.map((el) => {
+            const col = ELEMENT_COLORS[el.letter];
+            const selected = selectedElements.includes(el.letter);
+            const rating = getCardRating(deck.id, el.letter);
+            const ratingLabel: Record<string, string> = {
+              confident: "Confident",
+              nearly: "Shaky",
+              notyet: "Not Yet",
+              unseen: "Unseen",
+            };
+            const ratingColor: Record<string, string> = {
+              confident: "text-emerald-600",
+              nearly: "text-amber-600",
+              notyet: "text-orange-500",
+              unseen: "text-muted-foreground",
+            };
+            return (
+              <button
+                key={el.letter}
+                onClick={() => toggleEl(el.letter)}
+                className={cn(
+                  "w-full flex items-center gap-3 p-3.5 rounded-lg border text-left transition-all",
+                  selected ? "border-primary/40 bg-primary/4" : "border-border bg-white hover:border-border/80"
+                )}
+              >
+                <div
+                  className="w-5 h-5 rounded flex items-center justify-center text-[10px] font-bold shrink-0"
+                  style={{ backgroundColor: col?.bg, color: col?.text }}
+                >
+                  {el.letter}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <span className="text-sm font-medium text-foreground">{el.element}</span>
+                  <span className="text-xs text-muted-foreground ml-2">· {el.features.length} features</span>
+                </div>
+                <span className={cn("text-xs font-semibold", ratingColor[rating])}>{ratingLabel[rating]}</span>
+                <div className={cn("w-4 h-4 rounded border flex items-center justify-center shrink-0",
+                  selected ? "bg-primary border-primary" : "border-border"
+                )}>
+                  {selected && <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Actions */}
+      <div className="flex gap-3">
+        <button
+          onClick={start}
           disabled={selectedElements.length === 0}
-          className="rounded-2xl px-12 py-8 text-xl font-bold bg-gradient-to-r from-primary to-accent hover:opacity-90 shadow-xl shadow-primary/25 hover:-translate-y-1 transition-all"
+          className="flex-1 btn-primary disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
-          <Play className="w-6 h-6 mr-3 fill-current" />
-          Start Session
-        </Button>
+          Start {mode === "memory" ? "Memory" : mode === "linear" ? "Linear" : "Spaced"} Practice
+          <ChevronRight className="w-4 h-4" />
+        </button>
+        <button
+          onClick={() => setLocation(`/test/${deck.id}`)}
+          className="btn-secondary flex items-center gap-2"
+        >
+          <FlaskConical className="w-4 h-4" />
+          Test
+        </button>
       </div>
     </div>
   );

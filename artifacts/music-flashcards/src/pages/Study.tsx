@@ -1,285 +1,274 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useRoute, useLocation } from "wouter";
-import { getDeckById, Feature, ElementData } from "@/data/flashcardData";
-import { useEvaluateAnswer } from "@workspace/api-client-react";
-import { ElementBadge } from "@/components/ElementBadge";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { useStudyState } from "@/hooks/use-study-state";
-import { motion, AnimatePresence } from "framer-motion";
-import { Loader2, CheckCircle2, XCircle, AlertCircle, ArrowRight, Flag } from "lucide-react";
-import confetti from "canvas-confetti";
+import { useEditableData } from "@/hooks/use-editable-data";
+import { useStudyState, type CardRating } from "@/hooks/use-study-state";
+import { ELEMENT_COLORS, type ElementData } from "@/data/flashcardData";
+import { CheckCircle2, ChevronRight, Eye, PenLine, RotateCcw, Flag } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-interface Flashcard {
-  id: string;
-  element: ElementData;
-  prompt: string;
-  expectedFeatures: Feature[];
-  targetCount: number;
+type Phase = "learn" | "recall" | "result";
+
+function buildQueue(elements: ElementData[], selectedLetters: string[], mode: string): ElementData[] {
+  const filtered = elements.filter((e) => selectedLetters.includes(e.letter));
+  if (mode === "linear") return [...filtered];
+  // memory or spaced: shuffle
+  const arr = [...filtered];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
 }
 
 export default function Study() {
   const [, params] = useRoute("/study/:id");
   const [, setLocation] = useLocation();
-  const deck = getDeckById(params?.id || "");
-  const { updateCardResult, addStudyTime } = useStudyState();
-  const evaluateMutation = useEvaluateAnswer();
+  const { getDeck } = useEditableData();
+  const { rateCard, getCardRating } = useStudyState();
 
-  // Parse config from URL
-  const query = new URLSearchParams(window.location.search);
-  const elementsFilter = query.get('elements')?.split(',') || [];
-  const limitStr = query.get('limit');
-  const targetCount = limitStr ? parseInt(limitStr) : 2;
+  const deck = getDeck(params?.id ?? "");
+  const searchParams = new URLSearchParams(window.location.search);
+  const selectedLetters = (searchParams.get("elements") ?? "").split(",").filter(Boolean);
+  const mode = (searchParams.get("mode") ?? "memory") as string;
 
-  // Session State
-  const [queue, setQueue] = useState<Flashcard[]>([]);
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [queue, setQueue] = useState<ElementData[]>(() =>
+    deck ? buildQueue(deck.elements, selectedLetters, mode) : []
+  );
+  const [cardIndex, setCardIndex] = useState(0);
+  const [phase, setPhase] = useState<Phase>("learn");
   const [userAnswer, setUserAnswer] = useState("");
-  const [isFlipped, setIsFlipped] = useState(false);
-  const [evaluation, setEvaluation] = useState<any>(null);
-  const [sessionStartTime] = useState(Date.now());
+  const [done, setDone] = useState(false);
 
-  // Initialize Queue
-  useEffect(() => {
-    if (!deck) return;
-    
-    let initialQueue: Flashcard[] = [];
-    
-    deck.elements.forEach(el => {
-      if (elementsFilter.length > 0 && !elementsFilter.includes(el.element)) return;
-      
-      // Shuffle features to get a random subset for the card
-      const shuffledFeatures = [...el.features].sort(() => 0.5 - Math.random());
-      const selectedFeatures = shuffledFeatures.slice(0, targetCount);
-      
-      if (selectedFeatures.length > 0) {
-        initialQueue.push({
-          id: `${deck.id}-${el.element}`,
-          element: el,
-          prompt: `Name ${Math.min(targetCount, el.features.length)} feature(s) of the ${el.element} in this piece.`,
-          expectedFeatures: selectedFeatures,
-          targetCount: Math.min(targetCount, el.features.length)
-        });
-      }
-    });
-
-    // Shuffle initial queue
-    setQueue(initialQueue.sort(() => 0.5 - Math.random()));
-  }, [deck?.id]);
-
-  const currentCard = queue[currentIndex];
-  const isFinished = queue.length > 0 && currentIndex >= queue.length;
-
-  const handleSubmit = async () => {
-    if (!userAnswer.trim() || !currentCard || !deck) return;
-
-    const modelAnswerText = currentCard.expectedFeatures
-      .map(f => `- ${f.text}${f.effect ? ` (Effect: ${f.effect})` : ''}`)
-      .join('\n');
-
-    try {
-      const res = await evaluateMutation.mutateAsync({
-        data: {
-          question: currentCard.prompt,
-          userAnswer,
-          modelAnswer: modelAnswerText,
-          element: currentCard.element.element,
-          workTitle: deck.title
-        }
-      });
-      
-      setEvaluation(res);
-      setIsFlipped(true);
-      
-      // Update persistent progress
-      updateCardResult(deck.id, currentCard.id, res.result as any);
-      
-      // Handle spaced repetition queue logic
-      if (res.result === 'incorrect' || res.result === 'partially_correct') {
-        const newQueue = [...queue];
-        const insertOffset = res.result === 'incorrect' ? 3 : 5;
-        const insertIndex = Math.min(currentIndex + insertOffset, newQueue.length);
-        newQueue.splice(insertIndex, 0, currentCard);
-        setQueue(newQueue);
-      }
-      
-    } catch (error) {
-      console.error("Evaluation failed", error);
-    }
-  };
-
-  const handleNext = () => {
-    setUserAnswer("");
-    setIsFlipped(false);
-    setEvaluation(null);
-    setCurrentIndex(prev => prev + 1);
-  };
-
-  const handleFinish = () => {
-    const minutes = Math.round((Date.now() - sessionStartTime) / 60000);
-    if (minutes > 0) {
-      addStudyTime(deck?.type || 'Set Work', minutes);
-    }
-    confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-    setLocation('/set-works');
-  };
-
-  if (!deck) return <div>Deck not found</div>;
-  if (queue.length === 0 && !isFinished) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
-
-  if (isFinished) {
+  if (!deck) return <div className="text-center py-20 text-muted-foreground">Deck not found.</div>;
+  if (done || queue.length === 0) {
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center text-center animate-in zoom-in duration-500">
-        <div className="w-24 h-24 rounded-full bg-success/20 flex items-center justify-center mb-8">
-          <CheckCircle2 className="w-12 h-12 text-success" />
+      <div className="max-w-xl mx-auto text-center space-y-6 py-16">
+        <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center mx-auto">
+          <CheckCircle2 className="w-8 h-8 text-emerald-600" />
         </div>
-        <h1 className="text-4xl font-display font-bold mb-4">Session Complete!</h1>
-        <p className="text-muted-foreground text-lg mb-8 max-w-md">
-          You've reviewed {currentIndex} cards. Great job staying consistent with your revision.
-        </p>
-        <Button size="lg" onClick={handleFinish} className="rounded-xl px-8 bg-primary hover:bg-primary/90">
-          Return to Dashboard
-        </Button>
+        <div>
+          <h2 className="text-2xl font-display font-bold text-foreground">Session Complete</h2>
+          <p className="text-muted-foreground mt-2">
+            You worked through {queue.length} element{queue.length !== 1 ? "s" : ""} for this piece.
+          </p>
+        </div>
+        <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <button onClick={() => setLocation(`/decks/${deck.id}`)} className="btn-secondary">
+            Back to Setup
+          </button>
+          <button onClick={() => {
+            const fresh = buildQueue(deck.elements, selectedLetters, mode);
+            setQueue(fresh);
+            setCardIndex(0);
+            setPhase("learn");
+            setUserAnswer("");
+            setDone(false);
+          }} className="btn-primary flex items-center gap-2">
+            <RotateCcw className="w-4 h-4" /> Study Again
+          </button>
+        </div>
       </div>
     );
   }
 
-  const progressPct = ((currentIndex) / queue.length) * 100;
+  const card = queue[cardIndex];
+  const col = ELEMENT_COLORS[card.letter];
+
+  const goNext = (rating: CardRating) => {
+    // Save rating
+    rateCard(deck.id, card.letter, rating);
+
+    if (mode === "spaced" && (rating === "nearly" || rating === "notyet")) {
+      // Put card back in queue
+      const insertAt = Math.min(cardIndex + (rating === "notyet" ? 2 : 4), queue.length);
+      const newQueue = [...queue];
+      newQueue.splice(insertAt, 0, card);
+      setQueue(newQueue);
+    }
+
+    setPhase("learn");
+    setUserAnswer("");
+
+    if (cardIndex + 1 >= queue.length) {
+      setDone(true);
+    } else {
+      setCardIndex((i) => i + 1);
+    }
+  };
+
+  const progressPct = Math.round((cardIndex / queue.length) * 100);
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      {/* Top Bar */}
+    <div className="max-w-2xl mx-auto space-y-5">
+      {/* Header */}
       <div className="flex items-center justify-between">
-        <button onClick={() => setLocation(-1 as any)} className="text-sm font-medium text-muted-foreground hover:text-foreground">
-          Quit Session
+        <button onClick={() => setLocation(`/decks/${deck.id}`)} className="text-sm text-primary font-medium hover:underline">
+          Exit
         </button>
-        <div className="text-sm font-bold font-display text-muted-foreground">
-          {currentIndex + 1} / {queue.length}
-        </div>
-      </div>
-      
-      {/* Progress Bar */}
-      <div className="w-full h-1.5 bg-black/30 rounded-full overflow-hidden">
-        <div className="h-full bg-primary transition-all duration-300 ease-out" style={{ width: `${progressPct}%` }} />
+        <span className="text-sm text-muted-foreground">
+          {cardIndex + 1} / {queue.length}
+        </span>
       </div>
 
-      <div className="relative min-h-[60vh]">
-        <AnimatePresence mode="wait">
-          {!isFlipped ? (
-            <motion.div
-              key="front"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              className="glass-panel rounded-3xl p-8 md:p-12 shadow-2xl absolute inset-0 flex flex-col"
-            >
-              <div className="mb-8">
-                <p className="text-sm font-bold text-muted-foreground mb-4 uppercase tracking-widest">{deck.title}</p>
-                <ElementBadge 
-                  letter={currentCard.element.letter} 
-                  name={currentCard.element.element} 
-                  size="lg"
-                  className="mb-6"
-                />
-                <h2 className="text-2xl md:text-3xl font-medium text-foreground leading-snug">
-                  {currentCard.prompt}
-                </h2>
-              </div>
+      {/* Progress bar */}
+      <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+        <div
+          className="h-full bg-primary rounded-full transition-all duration-500"
+          style={{ width: `${progressPct}%` }}
+        />
+      </div>
 
-              <div className="mt-auto space-y-6">
-                <Textarea
-                  value={userAnswer}
-                  onChange={(e) => setUserAnswer(e.target.value)}
-                  placeholder="Type your answer here..."
-                  className="min-h-[150px] text-lg p-6 bg-black/20 border-white/10 rounded-2xl resize-none focus:ring-primary/50 focus:border-primary/50 placeholder:text-muted-foreground/50"
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) handleSubmit();
-                  }}
-                />
-                
-                <div className="flex justify-end">
-                  <Button 
-                    onClick={handleSubmit} 
-                    disabled={!userAnswer.trim() || evaluateMutation.isPending}
-                    size="lg"
-                    className="rounded-xl px-8 font-bold bg-primary hover:bg-primary/90"
-                  >
-                    {evaluateMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : "Check Answer"}
-                  </Button>
-                </div>
-              </div>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="back"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              className="glass-panel rounded-3xl p-8 md:p-10 shadow-2xl absolute inset-0 overflow-y-auto"
-            >
-              <div className="flex flex-col h-full space-y-8">
-                {/* Result Header */}
-                <div className={`p-4 rounded-2xl border flex items-start gap-4 ${
-                  evaluation?.result === 'correct' ? 'bg-success/10 border-success/30 text-success' :
-                  evaluation?.result === 'partially_correct' ? 'bg-warning/10 border-warning/30 text-warning' :
-                  'bg-destructive/10 border-destructive/30 text-destructive'
-                }`}>
-                  {evaluation?.result === 'correct' ? <CheckCircle2 className="w-8 h-8 shrink-0" /> :
-                   evaluation?.result === 'partially_correct' ? <AlertCircle className="w-8 h-8 shrink-0" /> :
-                   <XCircle className="w-8 h-8 shrink-0" />}
+      {/* Element badge */}
+      <div className="flex items-center gap-2">
+        <span
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold"
+          style={{ backgroundColor: col?.bg, color: col?.text }}
+        >
+          {card.letter} · {card.element}
+        </span>
+        <span className="text-xs text-muted-foreground">
+          {deck.title.replace(`${deck.composer} – `, "")}
+        </span>
+      </div>
+
+      {/* ── PHASE: LEARN ───────────────────────── */}
+      {phase === "learn" && (
+        <div className="card-panel p-6 space-y-5">
+          <div>
+            <p className="section-label mb-3">Read and memorise these features</p>
+            <ol className="space-y-4">
+              {card.features.map((f, i) => (
+                <li key={f.id} className="flex gap-3">
+                  <span className="text-muted-foreground text-sm font-semibold shrink-0 w-5 pt-0.5">{i + 1}.</span>
                   <div>
-                    <h3 className="text-xl font-bold uppercase tracking-wider mb-1">
-                      {evaluation?.result.replace('_', ' ')}
-                    </h3>
-                    <p className="opacity-90">{evaluation?.feedback}</p>
+                    <p className="text-sm text-foreground leading-relaxed">{f.text}</p>
+                    {f.effect && (
+                      <p className="text-xs text-primary mt-1 italic">
+                        → {f.effect}
+                      </p>
+                    )}
                   </div>
-                  <div className="ml-auto text-3xl font-display font-black bg-black/20 px-4 py-2 rounded-xl">
-                    {evaluation?.score}<span className="text-lg opacity-50">/10</span>
-                  </div>
-                </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <button
+            onClick={() => setPhase("recall")}
+            className="w-full btn-primary flex items-center justify-center gap-2"
+          >
+            <Eye className="w-4 h-4" />
+            I've read this — test me
+          </button>
+        </div>
+      )}
 
-                <div className="grid md:grid-cols-2 gap-8 flex-1">
-                  {/* Your Answer */}
-                  <div className="space-y-3">
-                    <h4 className="text-sm font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
-                      Your Answer
-                    </h4>
-                    <div className="p-5 rounded-2xl bg-black/20 border border-white/5 text-foreground/80 italic min-h-[100px]">
-                      "{userAnswer}"
-                    </div>
-                  </div>
+      {/* ── PHASE: RECALL ──────────────────────── */}
+      {phase === "recall" && (
+        <div className="card-panel p-6 space-y-5">
+          <div>
+            <p className="section-label mb-1">Write from memory</p>
+            <p className="text-sm text-muted-foreground">
+              What do you remember about <strong className="text-foreground">{card.element}</strong> in this piece?
+              List as many features as you can.
+            </p>
+          </div>
+          <textarea
+            autoFocus
+            value={userAnswer}
+            onChange={(e) => setUserAnswer(e.target.value)}
+            placeholder="Type your answer here..."
+            rows={6}
+            className="w-full border border-border rounded-lg p-4 text-sm text-foreground placeholder:text-muted-foreground resize-none focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+          />
+          <div className="flex gap-3">
+            <button onClick={() => setPhase("learn")} className="btn-secondary text-sm">
+              Read again
+            </button>
+            <button
+              onClick={() => setPhase("result")}
+              disabled={!userAnswer.trim()}
+              className="flex-1 btn-primary disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            >
+              <Flag className="w-4 h-4" />
+              Show correct answer
+            </button>
+          </div>
+        </div>
+      )}
 
-                  {/* Model Answer */}
-                  <div className="space-y-3">
-                    <h4 className="text-sm font-bold text-primary uppercase tracking-widest flex items-center gap-2">
-                      <Flag className="w-4 h-4" /> Ideal Answer
-                    </h4>
-                    <div className="p-5 rounded-2xl bg-primary/10 border border-primary/20 space-y-4">
-                      {currentCard.expectedFeatures.map((feat, i) => (
-                        <div key={i} className="space-y-1">
-                          <p className="font-medium text-foreground">• {feat.text}</p>
-                          {feat.effect && <p className="text-sm text-primary/80 pl-4 border-l-2 border-primary/30">Effect: {feat.effect}</p>}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Actions */}
-                <div className="flex justify-end pt-4 border-t border-white/10 mt-auto">
-                  <Button 
-                    onClick={handleNext}
-                    size="lg"
-                    className="rounded-xl px-8 font-bold bg-white text-black hover:bg-white/90"
-                  >
-                    Next Card <ArrowRight className="w-5 h-5 ml-2" />
-                  </Button>
+      {/* ── PHASE: RESULT ──────────────────────── */}
+      {phase === "result" && (
+        <div className="space-y-4">
+          <div className="card-panel p-6 space-y-4">
+            <div className="grid md:grid-cols-2 gap-5">
+              {/* Your answer */}
+              <div>
+                <p className="section-label mb-2 flex items-center gap-1.5">
+                  <PenLine className="w-3.5 h-3.5" /> Your answer
+                </p>
+                <div className="bg-muted rounded-lg p-4 text-sm text-foreground italic min-h-[80px] whitespace-pre-wrap">
+                  {userAnswer}
                 </div>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+
+              {/* Correct features */}
+              <div>
+                <p className="section-label mb-2 flex items-center gap-1.5" style={{ color: col?.text }}>
+                  <Flag className="w-3.5 h-3.5" /> The features
+                </p>
+                <div
+                  className="rounded-lg p-4 space-y-3"
+                  style={{ backgroundColor: col?.bg }}
+                >
+                  {card.features.map((f, i) => (
+                    <div key={f.id}>
+                      <p className="text-sm font-medium text-foreground">
+                        {i + 1}. {f.text}
+                      </p>
+                      {f.effect && (
+                        <p className="text-xs mt-0.5 pl-3" style={{ color: col?.text }}>
+                          → {f.effect}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Rating */}
+          <div className="card-panel p-5">
+            <p className="text-sm font-semibold text-foreground mb-3 text-center">How well did you recall this?</p>
+            <div className="grid grid-cols-3 gap-3">
+              <button
+                onClick={() => goNext("notyet")}
+                className="flex flex-col items-center gap-1.5 py-4 px-3 rounded-lg border-2 border-red-200 bg-red-50 text-red-700 hover:bg-red-100 transition-colors"
+              >
+                <span className="text-xl">✗</span>
+                <span className="text-xs font-bold">Not there</span>
+                <span className="text-[10px] text-red-500">Start over</span>
+              </button>
+              <button
+                onClick={() => goNext("nearly")}
+                className="flex flex-col items-center gap-1.5 py-4 px-3 rounded-lg border-2 border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 transition-colors"
+              >
+                <span className="text-xl">~</span>
+                <span className="text-xs font-bold">Nearly there</span>
+                <span className="text-[10px] text-amber-500">Need more work</span>
+              </button>
+              <button
+                onClick={() => goNext("confident")}
+                className="flex flex-col items-center gap-1.5 py-4 px-3 rounded-lg border-2 border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors"
+              >
+                <span className="text-xl">✓</span>
+                <span className="text-xs font-bold">Got it</span>
+                <span className="text-[10px] text-emerald-500">Confident</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

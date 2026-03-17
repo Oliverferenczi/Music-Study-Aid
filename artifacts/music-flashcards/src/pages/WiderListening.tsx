@@ -1,64 +1,89 @@
 import { Link } from "wouter";
-import { getDecksByCategory } from "@/data/flashcardData";
-import { Headphones } from "lucide-react";
+import { Headphones, ChevronRight } from "lucide-react";
+
+const WIDER_LISTENING = [
+  {
+    category: "Vocal Music",
+    items: [
+      { composer: "Handel", title: "Messiah – 'Hallelujah' chorus", notes: "Compare with Bach's choral writing and use of counterpoint" },
+      { composer: "Purcell", title: "Dido and Aeneas – 'Dido's Lament'", notes: "Ground bass technique vs Bach's cantus firmus" },
+    ]
+  },
+  {
+    category: "Instrumental Music",
+    items: [
+      { composer: "Brahms", title: "Piano Trio No. 1 in B major, Op. 8", notes: "Compare textures and form with Clara Schumann's trio" },
+      { composer: "Berlioz", title: "Harold in Italy", notes: "Another programme symphony with recurring idée fixe" },
+    ]
+  },
+  {
+    category: "Music for Film",
+    items: [
+      { composer: "John Williams", title: "Schindler's List – Main Theme", notes: "Solo violin; compare with Herrmann's string-only approach" },
+      { composer: "Hans Zimmer", title: "Inception – 'Time'", notes: "Modern orchestral/electronic hybrid; compare with Elfman" },
+    ]
+  },
+  {
+    category: "Popular Music & Jazz",
+    items: [
+      { composer: "Miles Davis", title: "Kind of Blue – 'So What'", notes: "Modal jazz; compare with Courtney Pine's modal improvisation" },
+      { composer: "Pink Floyd", title: "The Wall – 'Another Brick in the Wall'", notes: "Studio production techniques; compare with Beatles' Revolver" },
+    ]
+  },
+  {
+    category: "Fusions",
+    items: [
+      { composer: "Ravi Shankar", title: "Concerto for Sitar and Orchestra", notes: "Raga system and Indian classical techniques; compare with Anoushka Shankar" },
+      { composer: "Debussy", title: "La Mer", notes: "Orchestral impressionism; compare with Estampes" },
+    ]
+  },
+  {
+    category: "New Directions",
+    items: [
+      { composer: "Messiaen", title: "Quartet for the End of Time", notes: "Modal, rhythmically complex; compare with Stravinsky" },
+      { composer: "Stockhausen", title: "Gesang der Jünglinge", notes: "Electronic music; compare with Saariaho's live electronics" },
+    ]
+  },
+];
 
 export default function WiderListening() {
-  const categories = getDecksByCategory("Wider Listening");
-
   return (
-    <div className="space-y-10 animate-in fade-in duration-500">
+    <div className="space-y-6 max-w-2xl">
       <header>
-        <div className="flex items-center gap-4 mb-2">
-          <div className="p-3 bg-accent/20 rounded-2xl">
-            <Headphones className="w-8 h-8 text-accent" />
-          </div>
-          <h1 className="text-4xl font-display font-bold text-foreground">Wider Listening</h1>
-        </div>
-        <p className="text-muted-foreground text-lg max-w-2xl">
-          Prepare for Question 6. Practice comparing and contrasting set works with unfamiliar pieces across different musical elements.
+        <h1 className="text-2xl font-display font-bold">Wider Listening</h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          Comparison pieces for Question 6. Use these alongside your set works to discuss similarities and differences.
         </p>
       </header>
 
-      {categories.length === 0 ? (
-        <div className="glass-panel p-12 rounded-3xl text-center">
-          <h3 className="text-xl font-bold mb-2">No decks available yet</h3>
-          <p className="text-muted-foreground">Wider listening comparisons are currently being added.</p>
-        </div>
-      ) : (
-        <div className="space-y-12">
-          {categories.map((cat) => (
-            <section key={cat.category} className="space-y-4">
-              <h2 className="text-2xl font-display font-bold text-white/90 pb-2 border-b border-white/10 flex items-center gap-3">
-                <span className="w-2 h-8 bg-accent rounded-full inline-block"></span>
-                {cat.category}
-              </h2>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {cat.decks.map(deck => (
-                  <Link 
-                    key={deck.id} 
-                    href={`/decks/${deck.id}`}
-                    className="group glass-panel p-6 rounded-2xl flex flex-col hover:-translate-y-1 transition-all duration-300 hover:border-accent/30 hover:shadow-accent/10"
-                  >
-                    <div className="mb-6">
-                      <p className="text-xs font-semibold text-accent uppercase tracking-wider mb-1">Comparative Study</p>
-                      <h3 className="text-xl font-bold text-foreground leading-tight group-hover:text-accent transition-colors">{deck.title}</h3>
-                    </div>
-                    
-                    <div className="mt-auto flex gap-2 flex-wrap">
-                      {deck.elements.map(el => (
-                        <span key={el.element} className="text-xs font-medium px-2 py-1 bg-white/5 rounded-md text-muted-foreground border border-white/10">
-                          {el.element.replace('Comparison: ', '')}
-                        </span>
-                      ))}
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-      )}
+      <div className="space-y-5">
+        {WIDER_LISTENING.map((section) => (
+          <div key={section.category} className="card-panel p-5">
+            <h2 className="font-semibold text-foreground mb-3">{section.category}</h2>
+            <div className="space-y-3">
+              {section.items.map((item, i) => (
+                <div key={i} className="flex gap-3 py-3 border-b border-border last:border-0">
+                  <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center shrink-0 mt-0.5">
+                    <Headphones className="w-4 h-4 text-muted-foreground" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs text-muted-foreground">{item.composer}</p>
+                    <p className="font-medium text-sm text-foreground">{item.title}</p>
+                    <p className="text-xs text-muted-foreground mt-1 leading-snug">{item.notes}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="card-panel p-5 bg-muted/30">
+        <p className="text-sm text-muted-foreground">
+          <span className="font-semibold text-foreground">Tip: </span>
+          For Question 6, aim to compare specific musical features (melody, rhythm, texture, harmony) — not just name the piece. Use DR T SMITH as your framework.
+        </p>
+      </div>
     </div>
   );
 }

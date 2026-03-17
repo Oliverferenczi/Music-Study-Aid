@@ -1,0 +1,283 @@
+import { useState } from "react";
+import { useRoute, useLocation } from "wouter";
+import { useEditableData } from "@/hooks/use-editable-data";
+import { ELEMENT_COLORS } from "@/data/flashcardData";
+import { useEvaluateAnswer } from "@workspace/api-client-react";
+import { FlaskConical, ChevronRight, ChevronLeft, Loader2, CheckCircle2, XCircle, AlertCircle } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+type Step = "setup" | "question" | "result";
+
+function TestByDeck({ deckId }: { deckId: string }) {
+  const { getDeck } = useEditableData();
+  const deck = getDeck(deckId);
+  const [, setLocation] = useLocation();
+  const evaluateMutation = useEvaluateAnswer();
+
+  const [step, setStep] = useState<Step>("setup");
+  const [selectedLetter, setSelectedLetter] = useState<string>("");
+  const [numFeatures, setNumFeatures] = useState(3);
+  const [answer, setAnswer] = useState("");
+
+  if (!deck) return <div className="text-center py-20 text-muted-foreground">Deck not found.</div>;
+
+  const selectedEl = deck.elements.find((e) => e.letter === selectedLetter);
+  const col = selectedEl ? ELEMENT_COLORS[selectedEl.letter] : null;
+
+  const modelAnswer = selectedEl
+    ? selectedEl.features.slice(0, numFeatures).map((f) => f.text + (f.effect ? ` (${f.effect})` : "")).join("; ")
+    : "";
+
+  const question = selectedEl
+    ? `Describe ${numFeatures} key feature${numFeatures > 1 ? "s" : ""} of ${selectedEl.element} in "${deck.title.replace(`${deck.composer} – `, "")}".`
+    : "";
+
+  const submit = () => {
+    if (!answer.trim() || !selectedEl) return;
+    evaluateMutation.mutate({
+      data: {
+        question,
+        userAnswer: answer,
+        modelAnswer,
+        element: selectedEl.element,
+        workTitle: deck.title,
+      }
+    });
+    setStep("result");
+  };
+
+  const restart = () => {
+    setStep("setup");
+    setAnswer("");
+    evaluateMutation.reset();
+  };
+
+  // Setup step
+  if (step === "setup") {
+    return (
+      <div className="space-y-6 max-w-xl mx-auto">
+        <button onClick={() => setLocation(-1 as any)} className="text-sm text-primary font-medium hover:underline">Back</button>
+        <div>
+          <p className="section-label mb-1">{deck.composer}</p>
+          <h2 className="text-xl font-display font-bold">{deck.title.replace(`${deck.composer} – `, "")}</h2>
+        </div>
+
+        <div className="space-y-4">
+          <div>
+            <p className="section-label mb-2">Choose an element</p>
+            <div className="grid grid-cols-2 gap-2">
+              {deck.elements.map((el) => {
+                const c = ELEMENT_COLORS[el.letter];
+                return (
+                  <button
+                    key={el.letter}
+                    onClick={() => setSelectedLetter(el.letter)}
+                    className={cn(
+                      "flex items-center gap-2.5 p-3 rounded-lg border text-left transition-all",
+                      selectedLetter === el.letter ? "border-primary ring-1 ring-primary" : "border-border hover:border-primary/40"
+                    )}
+                  >
+                    <span
+                      className="w-6 h-6 rounded text-[10px] font-bold flex items-center justify-center shrink-0"
+                      style={{ backgroundColor: c?.bg, color: c?.text }}
+                    >
+                      {el.letter}
+                    </span>
+                    <span className="text-sm font-medium">{el.element}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <p className="section-label mb-2">Number of features to list</p>
+            <div className="flex gap-2">
+              {[1, 2, 3, 4].map((n) => (
+                <button
+                  key={n}
+                  onClick={() => setNumFeatures(n)}
+                  className={cn(
+                    "w-12 h-12 rounded-lg border text-sm font-semibold transition-all",
+                    numFeatures === n ? "bg-primary text-white border-primary" : "border-border hover:border-primary/40 text-foreground"
+                  )}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <button
+          onClick={() => setStep("question")}
+          disabled={!selectedLetter}
+          className="w-full btn-primary disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        >
+          <FlaskConical className="w-4 h-4" /> Start Test
+        </button>
+      </div>
+    );
+  }
+
+  // Question step
+  if (step === "question") {
+    return (
+      <div className="space-y-5 max-w-xl mx-auto">
+        <button onClick={() => setStep("setup")} className="text-sm text-primary font-medium hover:underline flex items-center gap-1">
+          <ChevronLeft className="w-3.5 h-3.5" /> Back
+        </button>
+
+        <div>
+          {col && (
+            <span
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold mb-3"
+              style={{ backgroundColor: col.bg, color: col.text }}
+            >
+              {selectedEl?.letter} · {selectedEl?.element}
+            </span>
+          )}
+          <h2 className="text-lg font-semibold text-foreground leading-snug">{question}</h2>
+          <p className="text-sm text-muted-foreground mt-1">AI will check your answer against the mark scheme.</p>
+        </div>
+
+        <textarea
+          autoFocus
+          value={answer}
+          onChange={(e) => setAnswer(e.target.value)}
+          placeholder="Write your answer here..."
+          rows={8}
+          className="w-full border border-border rounded-lg p-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary resize-none"
+        />
+
+        <button
+          onClick={submit}
+          disabled={!answer.trim()}
+          className="w-full btn-primary disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        >
+          Check my answer <ChevronRight className="w-4 h-4" />
+        </button>
+      </div>
+    );
+  }
+
+  // Result step
+  const eval_ = evaluateMutation.data;
+  const isPending = evaluateMutation.isPending;
+
+  return (
+    <div className="space-y-5 max-w-xl mx-auto">
+      <button onClick={restart} className="text-sm text-primary font-medium hover:underline flex items-center gap-1">
+        <ChevronLeft className="w-3.5 h-3.5" /> Try another
+      </button>
+
+      {isPending ? (
+        <div className="card-panel p-10 flex flex-col items-center gap-3 text-muted-foreground">
+          <Loader2 className="w-6 h-6 animate-spin text-primary" />
+          <p className="text-sm">Evaluating your answer...</p>
+        </div>
+      ) : eval_ ? (
+        <>
+          {/* Score header */}
+          <div className={cn("card-panel p-5 flex items-start gap-4", {
+            "border-emerald-200 bg-emerald-50": eval_.result === "correct",
+            "border-amber-200 bg-amber-50": eval_.result === "partially_correct",
+            "border-red-200 bg-red-50": eval_.result === "incorrect",
+          })}>
+            {eval_.result === "correct" ? (
+              <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />
+            ) : eval_.result === "partially_correct" ? (
+              <AlertCircle className="w-6 h-6 text-amber-600 shrink-0 mt-0.5" />
+            ) : (
+              <XCircle className="w-6 h-6 text-red-600 shrink-0 mt-0.5" />
+            )}
+            <div className="flex-1">
+              <div className="flex items-center justify-between">
+                <p className={cn("font-semibold text-sm", {
+                  "text-emerald-700": eval_.result === "correct",
+                  "text-amber-700": eval_.result === "partially_correct",
+                  "text-red-700": eval_.result === "incorrect",
+                })}>
+                  {eval_.result === "correct" ? "Correct" : eval_.result === "partially_correct" ? "Partially correct" : "Incorrect"}
+                </p>
+                <span className="text-2xl font-display font-bold text-foreground">
+                  {eval_.score}<span className="text-sm text-muted-foreground">/10</span>
+                </span>
+              </div>
+              <p className="text-sm text-foreground mt-1">{eval_.feedback}</p>
+            </div>
+          </div>
+
+          {/* Your answer vs model answer */}
+          <div className="grid md:grid-cols-2 gap-4">
+            <div className="card-panel p-4">
+              <p className="section-label mb-2">Your answer</p>
+              <p className="text-sm text-foreground italic whitespace-pre-wrap">{answer}</p>
+            </div>
+            <div className="card-panel p-4">
+              <p className="section-label mb-2">Mark scheme</p>
+              <ol className="space-y-2">
+                {selectedEl?.features.slice(0, numFeatures).map((f, i) => (
+                  <li key={f.id} className="text-sm text-foreground">
+                    <span className="font-semibold">{i + 1}. </span>{f.text}
+                    {f.effect && <span className="text-xs text-primary block ml-4 mt-0.5">→ {f.effect}</span>}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+
+          <button onClick={restart} className="w-full btn-secondary">
+            Test another element
+          </button>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+export default function Test() {
+  const [, params] = useRoute("/test/:id");
+  const { getAllDecks } = useEditableData();
+  const [, setLocation] = useLocation();
+
+  // If we have a deckId, go straight to the test
+  if (params?.id) {
+    return (
+      <div className="space-y-0">
+        <TestByDeck deckId={params.id} />
+      </div>
+    );
+  }
+
+  // Otherwise, show all decks to pick from
+  const allDecks = getAllDecks().filter((d) => d.type === "Set Work");
+
+  return (
+    <div className="space-y-6 max-w-2xl">
+      <header>
+        <h1 className="text-2xl font-display font-bold">Test Mode</h1>
+        <p className="text-sm text-muted-foreground mt-1">Choose a piece and list features — AI will check your answer.</p>
+      </header>
+
+      <div className="space-y-2">
+        {allDecks.map((deck) => {
+          const shortTitle = deck.title.replace(`${deck.composer} – `, "");
+          return (
+            <button
+              key={deck.id}
+              onClick={() => setLocation(`/test/${deck.id}`)}
+              className="card-panel card-hover w-full text-left p-4 group flex items-center gap-3"
+            >
+              <div className="flex-1 min-w-0">
+                <p className="text-xs text-muted-foreground">{deck.composer}</p>
+                <p className="font-semibold text-sm group-hover:text-primary transition-colors">{shortTitle}</p>
+              </div>
+              <FlaskConical className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
