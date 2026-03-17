@@ -56,6 +56,25 @@ async function fetchSupabaseProgress(): Promise<Record<
   }
 }
 
+async function upsertSingleProgress(
+  userId: string,
+  deckId: string,
+  cardId: string,
+  rating: CardRating,
+): Promise<void> {
+  try {
+    await supabase.from("progress").upsert(
+      {
+        user_id: userId,
+        piece_el_key: `${deckId}__${cardId}`,
+        status: rating,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "user_id,piece_el_key" },
+    );
+  } catch {}
+}
+
 async function saveSupabaseProgress(
   progress: Record<string, DeckProgress>,
 ): Promise<void> {
@@ -105,6 +124,7 @@ export function useStudyState() {
   const { isAuthenticated, isLoading: authLoading } = useAppAuth();
   const [progress, setProgress] = useState<Record<string, DeckProgress>>({});
   const [synced, setSynced] = useState(false);
+  const userIdRef = useRef<string | null>(null);
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -119,6 +139,9 @@ export function useStudyState() {
       : {};
 
     if (isAuthenticated) {
+      supabase.auth.getUser().then(({ data: { user } }) => {
+        if (user) userIdRef.current = user.id;
+      });
       fetchSupabaseProgress().then((server) => {
         if (server && Object.keys(server).length > 0) {
           const merged = mergeProgress(local, server);
@@ -135,10 +158,54 @@ export function useStudyState() {
         setSynced(true);
       });
     } else {
+      userIdRef.current = null;
       setProgress(local);
       setSynced(true);
     }
   }, [isAuthenticated, authLoading]);
+
+  const rateCard = useCallback(
+    (deckId: string, cardId: string, rating: CardRating) => {
+      setProgress((prev) => {
+        const next = { ...prev };
+        if (!next[deckId]) {
+          next[deckId] = {
+            deckId,
+            cards: {},
+            lastStudied: new Date().toISOString(),
+          };
+        }
+        next[deckId].lastStudied = new Date().toISOString();
+        const existing = next[deckId].cards[cardId];
+        next[deckId].cards[cardId] = {
+          cardId,
+          rating,
+          lastStudied: new Date().toISOString(),
+          history: [...(existing?.history ?? []), rating],
+        };
+
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        } catch {}
+
+        if (isAuthenticated) {
+          if (userIdRef.current) {
+            upsertSingleProgress(userIdRef.current, deckId, cardId, rating);
+          } else {
+            supabase.auth.getUser().then(({ data: { user } }) => {
+              if (user) {
+                userIdRef.current = user.id;
+                upsertSingleProgress(user.id, deckId, cardId, rating);
+              }
+            });
+          }
+        }
+
+        return next;
+      });
+    },
+    [isAuthenticated],
+  );
 
   const save = useCallback(
     (next: Record<string, DeckProgress>) => {
@@ -155,26 +222,6 @@ export function useStudyState() {
     },
     [isAuthenticated],
   );
-
-  const rateCard = (deckId: string, cardId: string, rating: CardRating) => {
-    const next = { ...progress };
-    if (!next[deckId]) {
-      next[deckId] = {
-        deckId,
-        cards: {},
-        lastStudied: new Date().toISOString(),
-      };
-    }
-    next[deckId].lastStudied = new Date().toISOString();
-    const existing = next[deckId].cards[cardId];
-    next[deckId].cards[cardId] = {
-      cardId,
-      rating,
-      lastStudied: new Date().toISOString(),
-      history: [...(existing?.history ?? []), rating],
-    };
-    save(next);
-  };
 
   const getCardRating = (deckId: string, cardId: string): CardRating => {
     return progress[deckId]?.cards[cardId]?.rating ?? "unseen";

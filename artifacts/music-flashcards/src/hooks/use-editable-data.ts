@@ -12,6 +12,7 @@ import {
   COMPOSER_CTX_EVENT,
 } from "./use-composer-context";
 import { supabase } from "@/lib/supabase";
+import { useAppAuth } from "@/contexts/AuthContext";
 
 const EDITS_KEY = "music-flashcards-edits";
 
@@ -44,7 +45,45 @@ function saveCustomDeck(deck: Deck) {
   writeCustomWLStorage(updated);
 }
 
+async function fetchSupabaseEdits(): Promise<DeckEdits | null> {
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return null;
+    const { data, error } = await supabase
+      .from("edits")
+      .select("content")
+      .eq("user_id", user.id)
+      .eq("edit_key", "deck-edits")
+      .maybeSingle();
+    if (error || !data) return null;
+    return JSON.parse(data.content) as DeckEdits;
+  } catch {
+    return null;
+  }
+}
+
+async function persistSupabaseEdits(newEdits: DeckEdits): Promise<void> {
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return;
+    await supabase.from("edits").upsert(
+      {
+        user_id: user.id,
+        edit_key: "deck-edits",
+        content: JSON.stringify(newEdits),
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "user_id,edit_key" },
+    );
+  } catch {}
+}
+
 export function useEditableData() {
+  const { isAuthenticated, isLoading: authLoading } = useAppAuth();
   const [edits, setEdits] = useState<DeckEdits>({});
   const [_customDecks, setCustomDecks] = useState<Deck[]>(
     () => readCustomWLStorage().pieces,
@@ -61,6 +100,23 @@ export function useEditableData() {
   }, []);
 
   useEffect(() => {
+    if (authLoading || !isAuthenticated) return;
+    fetchSupabaseEdits().then((server) => {
+      if (!server) return;
+      let local: DeckEdits = {};
+      try {
+        const raw = localStorage.getItem(EDITS_KEY);
+        if (raw) local = JSON.parse(raw);
+      } catch {}
+      const merged = { ...server, ...local };
+      setEdits(merged);
+      try {
+        localStorage.setItem(EDITS_KEY, JSON.stringify(merged));
+      } catch {}
+    });
+  }, [isAuthenticated, authLoading]);
+
+  useEffect(() => {
     const handler = () => setCustomDecks(readCustomWLStorage().pieces);
     window.addEventListener(CUSTOM_WL_EVENT, handler);
     return () => window.removeEventListener(CUSTOM_WL_EVENT, handler);
@@ -74,22 +130,12 @@ export function useEditableData() {
 
   const saveEdits = async (newEdits: DeckEdits) => {
     setEdits(newEdits);
-    localStorage.setItem(EDITS_KEY, JSON.stringify(newEdits));
     try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) return;
-      await supabase.from("edits").upsert(
-        {
-          user_id: user.id,
-          edit_key: "deck-edits",
-          content: JSON.stringify(newEdits),
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "user_id,edit_key" },
-      );
+      localStorage.setItem(EDITS_KEY, JSON.stringify(newEdits));
     } catch {}
+    if (isAuthenticated) {
+      await persistSupabaseEdits(newEdits);
+    }
   };
 
   const getDeck = (id: string): Deck | undefined => {
