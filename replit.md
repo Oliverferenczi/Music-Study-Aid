@@ -91,6 +91,14 @@ Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used b
 
 Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
 
+### `lib/replit-auth-web` (`@workspace/replit-auth-web`)
+
+Browser auth hook for Replit Auth (OIDC). Exports `useAuth()` which provides `{ user, isLoading, isAuthenticated, login, logout }`.
+
+- `login()` — redirects to `/api/login?returnTo=<BASE_URL>`
+- `logout()` — redirects to `/api/logout`
+- Calls `GET /api/auth/user` with `credentials: "include"` on mount
+
 ### `artifacts/music-flashcards` (`@workspace/music-flashcards`)
 
 React + Vite frontend for the A-Level Edexcel Music flashcard app.
@@ -103,7 +111,8 @@ React + Vite frontend for the A-Level Edexcel Music flashcard app.
   - All 18+ set works across 6 categories with DR T SMITH elements
   - AI answer evaluation via Claude (Anthropic) — calls `/api/evaluate`
   - Spaced repetition: incorrect → back in 3, partially correct → back in 5
-  - Progress tracking in localStorage
+  - **User auth**: Replit Auth via `useAuth()` from `@workspace/replit-auth-web`
+  - **Progress persistence**: Syncs to server (PostgreSQL) when logged in, falls back to localStorage when not; merges on login by most recently studied deck
   - Daily study goals with ring charts
   - Dark mode only, glassmorphism design, DM Sans + Outfit fonts
 

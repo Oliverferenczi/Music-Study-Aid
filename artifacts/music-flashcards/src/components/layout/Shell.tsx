@@ -1,9 +1,11 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { BookOpen, Home, BarChart2, PenLine, FlaskConical } from "lucide-react";
+import { BookOpen, Home, BarChart2, PenLine, FlaskConical, LogIn, LogOut, User } from "lucide-react";
+import { useAuth } from "@workspace/replit-auth-web";
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
+  const { user, isLoading: authLoading, isAuthenticated, login, logout } = useAuth();
 
   const navItems = [
     { href: "/", label: "Home", icon: Home },
@@ -75,8 +77,41 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </ul>
         </div>
 
-        <div className="px-5 py-4 border-t border-border">
+        <div className="px-5 py-4 border-t border-border space-y-2">
           <p className="text-[10px] text-muted-foreground">Exam: 8 June 2026</p>
+          {!authLoading && (
+            isAuthenticated ? (
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-2">
+                  {user?.profileImageUrl ? (
+                    <img src={user.profileImageUrl} alt="" className="w-6 h-6 rounded-full object-cover" />
+                  ) : (
+                    <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center">
+                      <User className="w-3.5 h-3.5 text-primary" />
+                    </div>
+                  )}
+                  <span className="text-xs text-foreground font-medium truncate max-w-[120px]">
+                    {user?.firstName ?? user?.email ?? "You"}
+                  </span>
+                </div>
+                <button
+                  onClick={logout}
+                  className="flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  Sign out
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={login}
+                className="flex items-center gap-1.5 text-[11px] text-primary hover:text-primary/80 font-medium transition-colors"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                Sign in to save progress
+              </button>
+            )
+          )}
         </div>
       </aside>
 

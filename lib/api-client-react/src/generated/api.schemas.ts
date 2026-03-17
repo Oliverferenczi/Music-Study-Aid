@@ -44,3 +44,73 @@ export interface EvaluateResponse {
 export interface ErrorResponse {
   error: string;
 }
+
+export interface AuthUser {
+  id: string;
+  email?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  profileImageUrl?: string | null;
+}
+
+export interface AuthUserEnvelope {
+  user: AuthUser | null;
+}
+
+export interface MobileTokenExchangeRequest {
+  /** @minLength 1 */
+  code: string;
+  /** @minLength 1 */
+  code_verifier: string;
+  /** @minLength 1 */
+  redirect_uri: string;
+  /** @minLength 1 */
+  state: string;
+  /** @minLength 1 */
+  nonce?: string;
+}
+
+export interface MobileTokenExchangeSuccess {
+  token: string;
+}
+
+export const LogoutSuccessValue = {
+  success: true,
+} as const;
+export type LogoutSuccess = typeof LogoutSuccessValue;
+
+export interface ErrorEnvelope {
+  error: string;
+}
+
+/**
+ * JSON progress data keyed by deckId
+ */
+export type ProgressResponseProgress = { [key: string]: unknown };
+
+export interface ProgressResponse {
+  /** JSON progress data keyed by deckId */
+  progress: ProgressResponseProgress;
+}
+
+/**
+ * JSON progress data keyed by deckId
+ */
+export type ProgressPayloadProgress = { [key: string]: unknown };
+
+export interface ProgressPayload {
+  /** JSON progress data keyed by deckId */
+  progress: ProgressPayloadProgress;
+}
+
+export type AuthorizationSessionHeaderParameter = string;
+
+export type BeginBrowserLoginParams = {
+  returnTo?: string;
+};
+
+export type HandleBrowserLoginCallbackParams = {
+  code?: string;
+  state?: string;
+  iss?: string;
+};
