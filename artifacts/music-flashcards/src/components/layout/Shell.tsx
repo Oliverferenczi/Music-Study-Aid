@@ -1,11 +1,11 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { BookOpen, Home, BarChart2, PenLine, FlaskConical, LogIn, LogOut, User } from "lucide-react";
-import { useAuth } from "@workspace/replit-auth-web";
+import { useAppAuth } from "@/contexts/AuthContext";
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
-  const { user, isLoading: authLoading, isAuthenticated, login, logout } = useAuth();
+  const { user, isLoading: authLoading, isAuthenticated, login, logout } = useAppAuth();
 
   const navItems = [
     { href: "/", label: "Home", icon: Home },

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { useAuth } from "@workspace/replit-auth-web";
+import { useAppAuth } from "@/contexts/AuthContext";
 
 export type CardRating = "confident" | "nearly" | "notyet" | "unseen";
 
@@ -61,7 +61,7 @@ function mergeProgress(
 }
 
 export function useStudyState() {
-  const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const { isAuthenticated, isLoading: authLoading } = useAppAuth();
   const [progress, setProgress] = useState<Record<string, DeckProgress>>({});
   const [synced, setSynced] = useState(false);
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
