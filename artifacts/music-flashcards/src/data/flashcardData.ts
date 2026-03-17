@@ -1572,9 +1572,11 @@ const _setWorks: Deck[] = [
   // 3. MUSIC FOR FILM
   // ══════════════════════════════════════════════
 
+  // ── Danny Elfman – Batman Returns (4 cues) ──────────────────
+
   {
-    id: "elfman-batman-returns",
-    title: "Danny Elfman – Batman Returns (Selected Cues)",
+    id: "elfman-batman-birth-penguin-1",
+    title: "Danny Elfman – Birth of a Penguin Pt.I",
     composer: "Danny Elfman",
     category: "Music for Film",
     type: "Set Work",
@@ -1583,213 +1585,368 @@ const _setWorks: Deck[] = [
         element: "Context",
         letter: "C",
         features: [
-          {
-            id: "c1",
-            text: "Film score (1992) for Tim Burton's Batman Returns; Danny Elfman is known for his dark, gothic, quirky style.",
-            effect: "Elfman's style perfectly matched Burton's dark aesthetic.",
-          },
-          {
-            id: "c2",
-            text: "Leitmotif technique: recurring themes associated with specific characters (Batman, Penguin, Catwoman).",
-            effect:
-              "Helps audiences identify and emotionally associate with characters — technique from Wagner's operas.",
-          },
-          {
-            id: "c3",
-            text: "Large symphony orchestra plus choir for cinematic scope.",
-            effect: "Full orchestral forces create epic, cinematic sound.",
-          },
+          { id: "c1", text: "Film score (1992) for Tim Burton's Batman Returns; Danny Elfman is known for his dark, gothic, quirky style.", effect: "Elfman's style perfectly matched Burton's dark aesthetic." },
+          { id: "c2", text: "Leitmotif technique: recurring themes associated with specific characters (Batman, Penguin, Catwoman).", effect: "Helps audiences identify and emotionally associate with characters — technique from Wagner's operas." },
+          { id: "c3", text: "Large symphony orchestra plus choir for cinematic scope.", effect: "Full orchestral forces create epic, cinematic sound." },
         ],
       },
       {
         element: "Melody",
         letter: "M",
         features: [
-          {
-            id: "m1",
-            text: "Batman theme: fanfare-like, heroic, angular melody with wide leaps.",
-            effect: "Conveys power, authority, mystery.",
-          },
-          {
-            id: "m2",
-            text: "Penguin's theme: grotesque, chromatic, staccato — angular and unsettling.",
-            effect: "Reflects the villain's deformed, sinister character.",
-          },
-          {
-            id: "m3",
-            text: "Catwoman's theme: seductive, sinuous, chromatic melody with cat-like grace.",
-            effect: "Reflects her ambiguous, dangerous, feline character.",
-          },
-          {
-            id: "m4",
-            text: "Penguin's theme uses a waltz-like melody for the 'march of the penguins' sequence.",
-            effect: "Ironic, darkly comic effect.",
-          },
+          { id: "m1", text: "Batman theme: fanfare-like, heroic, angular melody with wide leaps.", effect: "Conveys power, authority, mystery." },
+          { id: "m2", text: "Penguin's theme: grotesque, chromatic, staccato — angular and unsettling.", effect: "Reflects the villain's deformed, sinister character." },
+          { id: "m3", text: "Catwoman's theme: seductive, sinuous, chromatic melody with cat-like grace.", effect: "Reflects her ambiguous, dangerous, feline character." },
+          { id: "m4", text: "Penguin's theme uses a waltz-like melody for the 'march of the penguins' sequence.", effect: "Ironic, darkly comic effect." },
         ],
       },
       {
         element: "Structure",
         letter: "S",
         features: [
-          {
-            id: "s1",
-            text: "Cue-based structure: individual pieces of music composed to fit specific scenes and lengths.",
-            effect:
-              "Film music must hit precise timings — unlike concert music.",
-          },
-          {
-            id: "s2",
-            text: "Leitmotifs provide structural coherence across the whole score.",
-            effect: "Recurring themes unify the film musically.",
-          },
+          { id: "s1", text: "Cue-based structure: individual pieces of music composed to fit specific scenes and lengths.", effect: "Film music must hit precise timings — unlike concert music." },
+          { id: "s2", text: "Leitmotifs provide structural coherence across the whole score.", effect: "Recurring themes unify the film musically." },
         ],
       },
       {
         element: "Rhythm & Metre",
         letter: "R",
         features: [
-          {
-            id: "r1",
-            text: "Driving, march-like rhythms for action sequences.",
-            effect: "Creates excitement and urgency.",
-          },
-          {
-            id: "r2",
-            text: "Waltz rhythm (3/4) for Penguin's march sequence.",
-            effect: "Darkly comic — penguins marching in time to a waltz.",
-          },
-          {
-            id: "r3",
-            text: "Sudden rhythmic stops and starts to sync with film action.",
-            effect: "Mickey-mousing — music directly follows on-screen action.",
-          },
+          { id: "r1", text: "Driving, march-like rhythms for action sequences.", effect: "Creates excitement and urgency." },
+          { id: "r2", text: "Waltz rhythm (3/4) for Penguin's march sequence.", effect: "Darkly comic — penguins marching in time to a waltz." },
+          { id: "r3", text: "Sudden rhythmic stops and starts to sync with film action.", effect: "Mickey-mousing — music directly follows on-screen action." },
         ],
       },
-      {
-        element: "Tempo",
-        letter: "T1",
-        features: [
-          {
-            id: "t1",
-            text: "Contrasting tempos for different characters and scenes: slow and menacing for tension; fast and driving for action.",
-            effect: "Tempo directly reflects on-screen mood.",
-          },
-        ],
-      },
+      { element: "Tempo", letter: "T1", features: [{ id: "t1", text: "Contrasting tempos for different characters and scenes: slow and menacing for tension; fast and driving for action.", effect: "Tempo directly reflects on-screen mood." }] },
       {
         element: "Tonality",
         letter: "T2",
         features: [
-          {
-            id: "t2a",
-            text: "Minor keys dominate — reflecting the dark Gotham City atmosphere.",
-            effect: "Sets a consistently gloomy, threatening mood.",
-          },
-          {
-            id: "t2b",
-            text: "Batman's theme occasionally shifts to a brief major feel.",
-            effect: "Heroic contrast — hope against the darkness.",
-          },
-          {
-            id: "t2c",
-            text: "Catwoman's theme uses chromatic, tonally ambiguous harmony.",
-            effect:
-              "Reflects her morally ambiguous character — is she villain or hero?",
-          },
+          { id: "t2a", text: "Minor keys dominate — reflecting the dark Gotham City atmosphere.", effect: "Sets a consistently gloomy, threatening mood." },
+          { id: "t2b", text: "Batman's theme occasionally shifts to a brief major feel.", effect: "Heroic contrast — hope against the darkness." },
+          { id: "t2c", text: "Catwoman's theme uses chromatic, tonally ambiguous harmony.", effect: "Reflects her morally ambiguous character — is she villain or hero?" },
         ],
       },
       {
         element: "Texture",
         letter: "T3",
         features: [
-          {
-            id: "tx1",
-            text: "Full orchestral texture (tutti) for climactic action scenes.",
-            effect: "Maximum impact for the biggest moments.",
-          },
-          {
-            id: "tx2",
-            text: "Reduced, sparse texture for suspense.",
-            effect: "Silence and space create tension — less is more.",
-          },
-          {
-            id: "tx3",
-            text: "Choir adds weight to the Penguin's most menacing cues.",
-            effect: "Dark, gothic choral texture — ominous and threatening.",
-          },
+          { id: "tx1", text: "Full orchestral texture (tutti) for climactic action scenes.", effect: "Maximum impact for the biggest moments." },
+          { id: "tx2", text: "Reduced, sparse texture for suspense.", effect: "Silence and space create tension — less is more." },
+          { id: "tx3", text: "Choir adds weight to the Penguin's most menacing cues.", effect: "Dark, gothic choral texture — ominous and threatening." },
         ],
       },
       {
         element: "Dynamics",
         letter: "D",
         features: [
-          {
-            id: "d1",
-            text: "Wide dynamic range from pp (suspense) to fff (action climaxes).",
-            effect: "Dynamic contrast heightens drama.",
-          },
-          {
-            id: "d2",
-            text: "Sudden dynamic changes to sync with film cuts.",
-            effect: "Music reinforces visual impact.",
-          },
+          { id: "d1", text: "Wide dynamic range from pp (suspense) to fff (action climaxes).", effect: "Dynamic contrast heightens drama." },
+          { id: "d2", text: "Sudden dynamic changes to sync with film cuts.", effect: "Music reinforces visual impact." },
         ],
       },
       {
         element: "Harmony",
         letter: "H",
         features: [
-          {
-            id: "h1",
-            text: "Mostly chromatic, minor-key harmony for villain themes.",
-            effect: "Dark, gothic, threatening atmosphere.",
-          },
-          {
-            id: "h2",
-            text: "Dissonance and unresolved chords during tense scenes.",
-            effect: "Creates psychological unease.",
-          },
-          {
-            id: "h3",
-            text: "Tritone intervals (devil's interval) used prominently.",
-            effect:
-              "Traditional association with evil — reinforces the villain's menace.",
-          },
+          { id: "h1", text: "Mostly chromatic, minor-key harmony for villain themes.", effect: "Dark, gothic, threatening atmosphere." },
+          { id: "h2", text: "Dissonance and unresolved chords during tense scenes.", effect: "Creates psychological unease." },
+          { id: "h3", text: "Tritone intervals (devil's interval) used prominently.", effect: "Traditional association with evil — reinforces the villain's menace." },
         ],
       },
       {
         element: "Instrumentation / Sonority",
         letter: "I",
         features: [
-          {
-            id: "i1",
-            text: "Full symphony orchestra: strings, woodwind, brass, percussion.",
-            effect: "Cinematic scale — huge, powerful sound.",
-          },
-          {
-            id: "i2",
-            text: "Large choir used for the Penguin's darkest cues.",
-            effect: "Gothic, operatic quality — adds grandeur and menace.",
-          },
-          {
-            id: "i3",
-            text: "Organ used in some cues for gothic atmosphere.",
-            effect:
-              "Gothic church sound — reinforces the dark, twisted tone of the film.",
-          },
-          {
-            id: "i4",
-            text: "Harp and celesta for ethereal moments.",
-            effect: "Magical, other-worldly effect.",
-          },
+          { id: "i1", text: "Full symphony orchestra: strings, woodwind, brass, percussion.", effect: "Cinematic scale — huge, powerful sound." },
+          { id: "i2", text: "Large choir used for the Penguin's darkest cues.", effect: "Gothic, operatic quality — adds grandeur and menace." },
+          { id: "i3", text: "Organ used in some cues for gothic atmosphere.", effect: "Gothic church sound — reinforces the dark, twisted tone of the film." },
+          { id: "i4", text: "Harp and celesta for ethereal moments.", effect: "Magical, other-worldly effect." },
         ],
       },
     ],
   },
 
   {
-    id: "herrmann-psycho",
-    title: "Bernard Herrmann – Psycho (Selected Cues)",
+    id: "elfman-batman-birth-penguin-2",
+    title: "Danny Elfman – Birth of a Penguin Pt.II",
+    composer: "Danny Elfman",
+    category: "Music for Film",
+    type: "Set Work",
+    elements: [
+      {
+        element: "Context",
+        letter: "C",
+        features: [
+          { id: "c1", text: "Film score (1992) for Tim Burton's Batman Returns; Danny Elfman is known for his dark, gothic, quirky style.", effect: "Elfman's style perfectly matched Burton's dark aesthetic." },
+          { id: "c2", text: "Leitmotif technique: recurring themes associated with specific characters (Batman, Penguin, Catwoman).", effect: "Helps audiences identify and emotionally associate with characters — technique from Wagner's operas." },
+          { id: "c3", text: "Large symphony orchestra plus choir for cinematic scope.", effect: "Full orchestral forces create epic, cinematic sound." },
+        ],
+      },
+      {
+        element: "Melody",
+        letter: "M",
+        features: [
+          { id: "m1", text: "Batman theme: fanfare-like, heroic, angular melody with wide leaps.", effect: "Conveys power, authority, mystery." },
+          { id: "m2", text: "Penguin's theme: grotesque, chromatic, staccato — angular and unsettling.", effect: "Reflects the villain's deformed, sinister character." },
+          { id: "m3", text: "Catwoman's theme: seductive, sinuous, chromatic melody with cat-like grace.", effect: "Reflects her ambiguous, dangerous, feline character." },
+          { id: "m4", text: "Penguin's theme uses a waltz-like melody for the 'march of the penguins' sequence.", effect: "Ironic, darkly comic effect." },
+        ],
+      },
+      {
+        element: "Structure",
+        letter: "S",
+        features: [
+          { id: "s1", text: "Cue-based structure: individual pieces of music composed to fit specific scenes and lengths.", effect: "Film music must hit precise timings — unlike concert music." },
+          { id: "s2", text: "Leitmotifs provide structural coherence across the whole score.", effect: "Recurring themes unify the film musically." },
+        ],
+      },
+      {
+        element: "Rhythm & Metre",
+        letter: "R",
+        features: [
+          { id: "r1", text: "Driving, march-like rhythms for action sequences.", effect: "Creates excitement and urgency." },
+          { id: "r2", text: "Waltz rhythm (3/4) for Penguin's march sequence.", effect: "Darkly comic — penguins marching in time to a waltz." },
+          { id: "r3", text: "Sudden rhythmic stops and starts to sync with film action.", effect: "Mickey-mousing — music directly follows on-screen action." },
+        ],
+      },
+      { element: "Tempo", letter: "T1", features: [{ id: "t1", text: "Contrasting tempos for different characters and scenes: slow and menacing for tension; fast and driving for action.", effect: "Tempo directly reflects on-screen mood." }] },
+      {
+        element: "Tonality",
+        letter: "T2",
+        features: [
+          { id: "t2a", text: "Minor keys dominate — reflecting the dark Gotham City atmosphere.", effect: "Sets a consistently gloomy, threatening mood." },
+          { id: "t2b", text: "Batman's theme occasionally shifts to a brief major feel.", effect: "Heroic contrast — hope against the darkness." },
+          { id: "t2c", text: "Catwoman's theme uses chromatic, tonally ambiguous harmony.", effect: "Reflects her morally ambiguous character — is she villain or hero?" },
+        ],
+      },
+      {
+        element: "Texture",
+        letter: "T3",
+        features: [
+          { id: "tx1", text: "Full orchestral texture (tutti) for climactic action scenes.", effect: "Maximum impact for the biggest moments." },
+          { id: "tx2", text: "Reduced, sparse texture for suspense.", effect: "Silence and space create tension — less is more." },
+          { id: "tx3", text: "Choir adds weight to the Penguin's most menacing cues.", effect: "Dark, gothic choral texture — ominous and threatening." },
+        ],
+      },
+      {
+        element: "Dynamics",
+        letter: "D",
+        features: [
+          { id: "d1", text: "Wide dynamic range from pp (suspense) to fff (action climaxes).", effect: "Dynamic contrast heightens drama." },
+          { id: "d2", text: "Sudden dynamic changes to sync with film cuts.", effect: "Music reinforces visual impact." },
+        ],
+      },
+      {
+        element: "Harmony",
+        letter: "H",
+        features: [
+          { id: "h1", text: "Mostly chromatic, minor-key harmony for villain themes.", effect: "Dark, gothic, threatening atmosphere." },
+          { id: "h2", text: "Dissonance and unresolved chords during tense scenes.", effect: "Creates psychological unease." },
+          { id: "h3", text: "Tritone intervals (devil's interval) used prominently.", effect: "Traditional association with evil — reinforces the villain's menace." },
+        ],
+      },
+      {
+        element: "Instrumentation / Sonority",
+        letter: "I",
+        features: [
+          { id: "i1", text: "Full symphony orchestra: strings, woodwind, brass, percussion.", effect: "Cinematic scale — huge, powerful sound." },
+          { id: "i2", text: "Large choir used for the Penguin's darkest cues.", effect: "Gothic, operatic quality — adds grandeur and menace." },
+          { id: "i3", text: "Organ used in some cues for gothic atmosphere.", effect: "Gothic church sound — reinforces the dark, twisted tone of the film." },
+          { id: "i4", text: "Harp and celesta for ethereal moments.", effect: "Magical, other-worldly effect." },
+        ],
+      },
+    ],
+  },
+
+  {
+    id: "elfman-batman-vs-circus",
+    title: "Danny Elfman – Batman vs Circus",
+    composer: "Danny Elfman",
+    category: "Music for Film",
+    type: "Set Work",
+    elements: [
+      {
+        element: "Context",
+        letter: "C",
+        features: [
+          { id: "c1", text: "Film score (1992) for Tim Burton's Batman Returns; Danny Elfman is known for his dark, gothic, quirky style.", effect: "Elfman's style perfectly matched Burton's dark aesthetic." },
+          { id: "c2", text: "Leitmotif technique: recurring themes associated with specific characters (Batman, Penguin, Catwoman).", effect: "Helps audiences identify and emotionally associate with characters — technique from Wagner's operas." },
+          { id: "c3", text: "Large symphony orchestra plus choir for cinematic scope.", effect: "Full orchestral forces create epic, cinematic sound." },
+        ],
+      },
+      {
+        element: "Melody",
+        letter: "M",
+        features: [
+          { id: "m1", text: "Batman theme: fanfare-like, heroic, angular melody with wide leaps.", effect: "Conveys power, authority, mystery." },
+          { id: "m2", text: "Penguin's theme: grotesque, chromatic, staccato — angular and unsettling.", effect: "Reflects the villain's deformed, sinister character." },
+          { id: "m3", text: "Catwoman's theme: seductive, sinuous, chromatic melody with cat-like grace.", effect: "Reflects her ambiguous, dangerous, feline character." },
+          { id: "m4", text: "Penguin's theme uses a waltz-like melody for the 'march of the penguins' sequence.", effect: "Ironic, darkly comic effect." },
+        ],
+      },
+      {
+        element: "Structure",
+        letter: "S",
+        features: [
+          { id: "s1", text: "Cue-based structure: individual pieces of music composed to fit specific scenes and lengths.", effect: "Film music must hit precise timings — unlike concert music." },
+          { id: "s2", text: "Leitmotifs provide structural coherence across the whole score.", effect: "Recurring themes unify the film musically." },
+        ],
+      },
+      {
+        element: "Rhythm & Metre",
+        letter: "R",
+        features: [
+          { id: "r1", text: "Driving, march-like rhythms for action sequences.", effect: "Creates excitement and urgency." },
+          { id: "r2", text: "Waltz rhythm (3/4) for Penguin's march sequence.", effect: "Darkly comic — penguins marching in time to a waltz." },
+          { id: "r3", text: "Sudden rhythmic stops and starts to sync with film action.", effect: "Mickey-mousing — music directly follows on-screen action." },
+        ],
+      },
+      { element: "Tempo", letter: "T1", features: [{ id: "t1", text: "Contrasting tempos for different characters and scenes: slow and menacing for tension; fast and driving for action.", effect: "Tempo directly reflects on-screen mood." }] },
+      {
+        element: "Tonality",
+        letter: "T2",
+        features: [
+          { id: "t2a", text: "Minor keys dominate — reflecting the dark Gotham City atmosphere.", effect: "Sets a consistently gloomy, threatening mood." },
+          { id: "t2b", text: "Batman's theme occasionally shifts to a brief major feel.", effect: "Heroic contrast — hope against the darkness." },
+          { id: "t2c", text: "Catwoman's theme uses chromatic, tonally ambiguous harmony.", effect: "Reflects her morally ambiguous character — is she villain or hero?" },
+        ],
+      },
+      {
+        element: "Texture",
+        letter: "T3",
+        features: [
+          { id: "tx1", text: "Full orchestral texture (tutti) for climactic action scenes.", effect: "Maximum impact for the biggest moments." },
+          { id: "tx2", text: "Reduced, sparse texture for suspense.", effect: "Silence and space create tension — less is more." },
+          { id: "tx3", text: "Choir adds weight to the Penguin's most menacing cues.", effect: "Dark, gothic choral texture — ominous and threatening." },
+        ],
+      },
+      {
+        element: "Dynamics",
+        letter: "D",
+        features: [
+          { id: "d1", text: "Wide dynamic range from pp (suspense) to fff (action climaxes).", effect: "Dynamic contrast heightens drama." },
+          { id: "d2", text: "Sudden dynamic changes to sync with film cuts.", effect: "Music reinforces visual impact." },
+        ],
+      },
+      {
+        element: "Harmony",
+        letter: "H",
+        features: [
+          { id: "h1", text: "Mostly chromatic, minor-key harmony for villain themes.", effect: "Dark, gothic, threatening atmosphere." },
+          { id: "h2", text: "Dissonance and unresolved chords during tense scenes.", effect: "Creates psychological unease." },
+          { id: "h3", text: "Tritone intervals (devil's interval) used prominently.", effect: "Traditional association with evil — reinforces the villain's menace." },
+        ],
+      },
+      {
+        element: "Instrumentation / Sonority",
+        letter: "I",
+        features: [
+          { id: "i1", text: "Full symphony orchestra: strings, woodwind, brass, percussion.", effect: "Cinematic scale — huge, powerful sound." },
+          { id: "i2", text: "Large choir used for the Penguin's darkest cues.", effect: "Gothic, operatic quality — adds grandeur and menace." },
+          { id: "i3", text: "Organ used in some cues for gothic atmosphere.", effect: "Gothic church sound — reinforces the dark, twisted tone of the film." },
+          { id: "i4", text: "Harp and celesta for ethereal moments.", effect: "Magical, other-worldly effect." },
+        ],
+      },
+    ],
+  },
+
+  {
+    id: "elfman-batman-rise-fall",
+    title: "Danny Elfman – Rise and Fall from Grace",
+    composer: "Danny Elfman",
+    category: "Music for Film",
+    type: "Set Work",
+    elements: [
+      {
+        element: "Context",
+        letter: "C",
+        features: [
+          { id: "c1", text: "Film score (1992) for Tim Burton's Batman Returns; Danny Elfman is known for his dark, gothic, quirky style.", effect: "Elfman's style perfectly matched Burton's dark aesthetic." },
+          { id: "c2", text: "Leitmotif technique: recurring themes associated with specific characters (Batman, Penguin, Catwoman).", effect: "Helps audiences identify and emotionally associate with characters — technique from Wagner's operas." },
+          { id: "c3", text: "Large symphony orchestra plus choir for cinematic scope.", effect: "Full orchestral forces create epic, cinematic sound." },
+        ],
+      },
+      {
+        element: "Melody",
+        letter: "M",
+        features: [
+          { id: "m1", text: "Batman theme: fanfare-like, heroic, angular melody with wide leaps.", effect: "Conveys power, authority, mystery." },
+          { id: "m2", text: "Penguin's theme: grotesque, chromatic, staccato — angular and unsettling.", effect: "Reflects the villain's deformed, sinister character." },
+          { id: "m3", text: "Catwoman's theme: seductive, sinuous, chromatic melody with cat-like grace.", effect: "Reflects her ambiguous, dangerous, feline character." },
+          { id: "m4", text: "Penguin's theme uses a waltz-like melody for the 'march of the penguins' sequence.", effect: "Ironic, darkly comic effect." },
+        ],
+      },
+      {
+        element: "Structure",
+        letter: "S",
+        features: [
+          { id: "s1", text: "Cue-based structure: individual pieces of music composed to fit specific scenes and lengths.", effect: "Film music must hit precise timings — unlike concert music." },
+          { id: "s2", text: "Leitmotifs provide structural coherence across the whole score.", effect: "Recurring themes unify the film musically." },
+        ],
+      },
+      {
+        element: "Rhythm & Metre",
+        letter: "R",
+        features: [
+          { id: "r1", text: "Driving, march-like rhythms for action sequences.", effect: "Creates excitement and urgency." },
+          { id: "r2", text: "Waltz rhythm (3/4) for Penguin's march sequence.", effect: "Darkly comic — penguins marching in time to a waltz." },
+          { id: "r3", text: "Sudden rhythmic stops and starts to sync with film action.", effect: "Mickey-mousing — music directly follows on-screen action." },
+        ],
+      },
+      { element: "Tempo", letter: "T1", features: [{ id: "t1", text: "Contrasting tempos for different characters and scenes: slow and menacing for tension; fast and driving for action.", effect: "Tempo directly reflects on-screen mood." }] },
+      {
+        element: "Tonality",
+        letter: "T2",
+        features: [
+          { id: "t2a", text: "Minor keys dominate — reflecting the dark Gotham City atmosphere.", effect: "Sets a consistently gloomy, threatening mood." },
+          { id: "t2b", text: "Batman's theme occasionally shifts to a brief major feel.", effect: "Heroic contrast — hope against the darkness." },
+          { id: "t2c", text: "Catwoman's theme uses chromatic, tonally ambiguous harmony.", effect: "Reflects her morally ambiguous character — is she villain or hero?" },
+        ],
+      },
+      {
+        element: "Texture",
+        letter: "T3",
+        features: [
+          { id: "tx1", text: "Full orchestral texture (tutti) for climactic action scenes.", effect: "Maximum impact for the biggest moments." },
+          { id: "tx2", text: "Reduced, sparse texture for suspense.", effect: "Silence and space create tension — less is more." },
+          { id: "tx3", text: "Choir adds weight to the Penguin's most menacing cues.", effect: "Dark, gothic choral texture — ominous and threatening." },
+        ],
+      },
+      {
+        element: "Dynamics",
+        letter: "D",
+        features: [
+          { id: "d1", text: "Wide dynamic range from pp (suspense) to fff (action climaxes).", effect: "Dynamic contrast heightens drama." },
+          { id: "d2", text: "Sudden dynamic changes to sync with film cuts.", effect: "Music reinforces visual impact." },
+        ],
+      },
+      {
+        element: "Harmony",
+        letter: "H",
+        features: [
+          { id: "h1", text: "Mostly chromatic, minor-key harmony for villain themes.", effect: "Dark, gothic, threatening atmosphere." },
+          { id: "h2", text: "Dissonance and unresolved chords during tense scenes.", effect: "Creates psychological unease." },
+          { id: "h3", text: "Tritone intervals (devil's interval) used prominently.", effect: "Traditional association with evil — reinforces the villain's menace." },
+        ],
+      },
+      {
+        element: "Instrumentation / Sonority",
+        letter: "I",
+        features: [
+          { id: "i1", text: "Full symphony orchestra: strings, woodwind, brass, percussion.", effect: "Cinematic scale — huge, powerful sound." },
+          { id: "i2", text: "Large choir used for the Penguin's darkest cues.", effect: "Gothic, operatic quality — adds grandeur and menace." },
+          { id: "i3", text: "Organ used in some cues for gothic atmosphere.", effect: "Gothic church sound — reinforces the dark, twisted tone of the film." },
+          { id: "i4", text: "Harp and celesta for ethereal moments.", effect: "Magical, other-worldly effect." },
+        ],
+      },
+    ],
+  },
+
+  // ── Bernard Herrmann – Psycho (8 cues) ──────────────────────
+
+  {
+    id: "herrmann-psycho-prelude",
+    title: "Bernard Herrmann – Prelude",
     composer: "Bernard Herrmann",
     category: "Music for Film",
     type: "Set Work",
@@ -1798,203 +1955,758 @@ const _setWorks: Deck[] = [
         element: "Context",
         letter: "C",
         features: [
-          {
-            id: "c1",
-            text: "Film score (1960) for Alfred Hitchcock's Psycho — one of the most iconic and influential film scores ever written.",
-            effect:
-              "Herrmann and Hitchcock had a long creative partnership; the score is inseparable from the film's impact.",
-          },
-          {
-            id: "c2",
-            text: "Scored exclusively for string orchestra — Hitchcock initially asked for no music in the shower scene.",
-            effect:
-              "Herrmann's insistence on music for the shower scene changed cinema history.",
-          },
-          {
-            id: "c3",
-            text: "The shower scene cue 'The Murder' uses sul ponticello strings playing rapid semiquavers.",
-            effect:
-              "The stabbing motion of the bows mirrors the violence on screen.",
-          },
+          { id: "c1", text: "Film score (1960) for Alfred Hitchcock's Psycho — one of the most iconic and influential film scores ever written.", effect: "Herrmann and Hitchcock had a long creative partnership; the score is inseparable from the film's impact." },
+          { id: "c2", text: "Scored exclusively for string orchestra — Hitchcock initially asked for no music in the shower scene.", effect: "Herrmann's insistence on music for the shower scene changed cinema history." },
+          { id: "c3", text: "The shower scene cue 'The Murder' uses sul ponticello strings playing rapid semiquavers.", effect: "The stabbing motion of the bows mirrors the violence on screen." },
         ],
       },
       {
         element: "Melody",
         letter: "M",
         features: [
-          {
-            id: "m1",
-            text: "Prelude ('The Psycho Theme'): rapid, stabbing string figures — angular, repeated ostinato motifs rather than lyrical melody.",
-            effect:
-              "Creates immediate aggression and tension — no comfort of a singable tune.",
-          },
-          {
-            id: "m2",
-            text: "Marion's theme: gentle, lilting string melody in the early scenes.",
-            effect:
-              "Innocent, pastoral character — makes her murder more shocking by contrast.",
-          },
-          {
-            id: "m3",
-            text: "'The Murder': shrieking semiquaver figures — not a melody but a gesture.",
-            effect: "Pure aggression — the sound of violence itself.",
-          },
+          { id: "m1", text: "Prelude ('The Psycho Theme'): rapid, stabbing string figures — angular, repeated ostinato motifs rather than lyrical melody.", effect: "Creates immediate aggression and tension — no comfort of a singable tune." },
+          { id: "m2", text: "Marion's theme: gentle, lilting string melody in the early scenes.", effect: "Innocent, pastoral character — makes her murder more shocking by contrast." },
+          { id: "m3", text: "'The Murder': shrieking semiquaver figures — not a melody but a gesture.", effect: "Pure aggression — the sound of violence itself." },
         ],
       },
       {
         element: "Structure",
         letter: "S",
         features: [
-          {
-            id: "s1",
-            text: "Cue-based film score with leitmotifs — Prelude sets up the main material, which is then transformed throughout.",
-            effect: "Provides narrative coherence.",
-          },
-          {
-            id: "s2",
-            text: "'The Murder' cue is precisely timed to the shower scene cuts — 45 seconds of music for 70 cuts.",
-            effect: "One of the most precisely timed cues in film history.",
-          },
+          { id: "s1", text: "Cue-based film score with leitmotifs — Prelude sets up the main material, which is then transformed throughout.", effect: "Provides narrative coherence." },
+          { id: "s2", text: "'The Murder' cue is precisely timed to the shower scene cuts — 45 seconds of music for 70 cuts.", effect: "One of the most precisely timed cues in film history." },
         ],
       },
       {
         element: "Rhythm & Metre",
         letter: "R",
         features: [
-          {
-            id: "r1",
-            text: "Prelude: rapid, driving semiquavers in 3/4 — frantic, relentless.",
-            effect: "Unsettling from the very opening frame.",
-          },
-          {
-            id: "r2",
-            text: "'The Murder': rapid, irregular semiquaver bursts synchronized to the editing cuts.",
-            effect: "Music reinforces the violence and rhythm of the editing.",
-          },
-          {
-            id: "r3",
-            text: "Sudden silences followed by explosive entries.",
-            effect: "Creates shock and suspense — silence is weaponized.",
-          },
+          { id: "r1", text: "Prelude: rapid, driving semiquavers in 3/4 — frantic, relentless.", effect: "Unsettling from the very opening frame." },
+          { id: "r2", text: "'The Murder': rapid, irregular semiquaver bursts synchronized to the editing cuts.", effect: "Music reinforces the violence and rhythm of the editing." },
+          { id: "r3", text: "Sudden silences followed by explosive entries.", effect: "Creates shock and suspense — silence is weaponized." },
         ],
       },
       {
         element: "Tempo",
         letter: "T1",
         features: [
-          {
-            id: "t1",
-            text: "Prelude: very fast (Allegro molto agitato).",
-            effect: "Immediate sense of danger and instability.",
-          },
-          {
-            id: "t2",
-            text: "Slower, oppressive tempo for scenes in the Bates Motel parlour.",
-            effect:
-              "Slow music creates menace and dread rather than excitement.",
-          },
+          { id: "t1", text: "Prelude: very fast (Allegro molto agitato).", effect: "Immediate sense of danger and instability." },
+          { id: "t2", text: "Slower, oppressive tempo for scenes in the Bates Motel parlour.", effect: "Slow music creates menace and dread rather than excitement." },
         ],
       },
       {
         element: "Tonality",
         letter: "T2",
         features: [
-          {
-            id: "t2a",
-            text: "'The Murder': largely atonal — no clear tonal centre.",
-            effect: "Reflects the disturbed, unstable world of Norman Bates.",
-          },
-          {
-            id: "t2b",
-            text: "Prelude: ambiguous tonality using chromatic chords.",
-            effect:
-              "Tonal instability creates psychological unease from the start.",
-          },
+          { id: "t2a", text: "'The Murder': largely atonal — no clear tonal centre.", effect: "Reflects the disturbed, unstable world of Norman Bates." },
+          { id: "t2b", text: "Prelude: ambiguous tonality using chromatic chords.", effect: "Tonal instability creates psychological unease from the start." },
         ],
       },
       {
         element: "Texture",
         letter: "T3",
         features: [
-          {
-            id: "tx1",
-            text: "Strings only — no woodwind, brass or percussion.",
-            effect: "Stark, relentless, cold — no colour or warmth.",
-          },
-          {
-            id: "tx2",
-            text: "'The Murder': dense, full string texture; all registers simultaneously.",
-            effect: "Overwhelming, oppressive — no escape.",
-          },
-          {
-            id: "tx3",
-            text: "Marion's theme: thin texture — violins only with simple accompaniment.",
-            effect:
-              "Innocence and vulnerability — her eventual fate feels more tragic.",
-          },
+          { id: "tx1", text: "Strings only — no woodwind, brass or percussion.", effect: "Stark, relentless, cold — no colour or warmth." },
+          { id: "tx2", text: "'The Murder': dense, full string texture; all registers simultaneously.", effect: "Overwhelming, oppressive — no escape." },
+          { id: "tx3", text: "Marion's theme: thin texture — violins only with simple accompaniment.", effect: "Innocence and vulnerability — her eventual fate feels more tragic." },
         ],
       },
       {
         element: "Dynamics",
         letter: "D",
         features: [
-          {
-            id: "d1",
-            text: "'The Murder': fff (very loud) throughout.",
-            effect:
-              "Overwhelming and brutal — maximum impact for maximum violence.",
-          },
-          {
-            id: "d2",
-            text: "Extreme contrast between quiet suspense cues (pp) and violent outbursts (fff).",
-            effect: "Dynamic contrast is Herrmann's main tool for shock.",
-          },
+          { id: "d1", text: "'The Murder': fff (very loud) throughout.", effect: "Overwhelming and brutal — maximum impact for maximum violence." },
+          { id: "d2", text: "Extreme contrast between quiet suspense cues (pp) and violent outbursts (fff).", effect: "Dynamic contrast is Herrmann's main tool for shock." },
         ],
       },
       {
         element: "Harmony",
         letter: "H",
         features: [
-          {
-            id: "h1",
-            text: "Chromatic clusters and unresolved dissonances.",
-            effect:
-              "Psychological instability and terror — never resolves to comfort.",
-          },
-          {
-            id: "h2",
-            text: "Tritone intervals prominently used.",
-            effect:
-              "'Devil's interval' — traditional association with evil and danger.",
-          },
-          {
-            id: "h3",
-            text: "No traditional cadences — chords never resolve satisfyingly.",
-            effect: "Constant harmonic tension — no safety or closure.",
-          },
+          { id: "h1", text: "Chromatic clusters and unresolved dissonances.", effect: "Psychological instability and terror — never resolves to comfort." },
+          { id: "h2", text: "Tritone intervals prominently used.", effect: "'Devil's interval' — traditional association with evil and danger." },
+          { id: "h3", text: "No traditional cadences — chords never resolve satisfyingly.", effect: "Constant harmonic tension — no safety or closure." },
         ],
       },
       {
         element: "Instrumentation / Sonority",
         letter: "I",
         features: [
-          {
-            id: "i1",
-            text: "Strings only — no woodwind, brass or percussion.",
-            effect:
-              "Cold, relentless, monochromatic — the most distinctive sound in film music.",
-          },
-          {
-            id: "i2",
-            text: "Sul ponticello (bowing near the bridge) in 'The Murder' = harsh, scratchy tone.",
-            effect:
-              "Particularly violent, abrasive sound — the bowing mirrors the stabbing.",
-          },
-          {
-            id: "i3",
-            text: "Extended string techniques: col legno (with the wood of the bow), sul ponticello, high harmonics.",
-            effect: "Pushes strings to their most extreme, disturbing sounds.",
-          },
+          { id: "i1", text: "Strings only — no woodwind, brass or percussion.", effect: "Cold, relentless, monochromatic — the most distinctive sound in film music." },
+          { id: "i2", text: "Sul ponticello (bowing near the bridge) in 'The Murder' = harsh, scratchy tone.", effect: "Particularly violent, abrasive sound — the bowing mirrors the stabbing." },
+          { id: "i3", text: "Extended string techniques: col legno (with the wood of the bow), sul ponticello, high harmonics.", effect: "Pushes strings to their most extreme, disturbing sounds." },
+        ],
+      },
+    ],
+  },
+
+  {
+    id: "herrmann-psycho-the-city",
+    title: "Bernard Herrmann – The City",
+    composer: "Bernard Herrmann",
+    category: "Music for Film",
+    type: "Set Work",
+    elements: [
+      {
+        element: "Context",
+        letter: "C",
+        features: [
+          { id: "c1", text: "Film score (1960) for Alfred Hitchcock's Psycho — one of the most iconic and influential film scores ever written.", effect: "Herrmann and Hitchcock had a long creative partnership; the score is inseparable from the film's impact." },
+          { id: "c2", text: "Scored exclusively for string orchestra — Hitchcock initially asked for no music in the shower scene.", effect: "Herrmann's insistence on music for the shower scene changed cinema history." },
+          { id: "c3", text: "The shower scene cue 'The Murder' uses sul ponticello strings playing rapid semiquavers.", effect: "The stabbing motion of the bows mirrors the violence on screen." },
+        ],
+      },
+      {
+        element: "Melody",
+        letter: "M",
+        features: [
+          { id: "m1", text: "Prelude ('The Psycho Theme'): rapid, stabbing string figures — angular, repeated ostinato motifs rather than lyrical melody.", effect: "Creates immediate aggression and tension — no comfort of a singable tune." },
+          { id: "m2", text: "Marion's theme: gentle, lilting string melody in the early scenes.", effect: "Innocent, pastoral character — makes her murder more shocking by contrast." },
+          { id: "m3", text: "'The Murder': shrieking semiquaver figures — not a melody but a gesture.", effect: "Pure aggression — the sound of violence itself." },
+        ],
+      },
+      {
+        element: "Structure",
+        letter: "S",
+        features: [
+          { id: "s1", text: "Cue-based film score with leitmotifs — Prelude sets up the main material, which is then transformed throughout.", effect: "Provides narrative coherence." },
+          { id: "s2", text: "'The Murder' cue is precisely timed to the shower scene cuts — 45 seconds of music for 70 cuts.", effect: "One of the most precisely timed cues in film history." },
+        ],
+      },
+      {
+        element: "Rhythm & Metre",
+        letter: "R",
+        features: [
+          { id: "r1", text: "Prelude: rapid, driving semiquavers in 3/4 — frantic, relentless.", effect: "Unsettling from the very opening frame." },
+          { id: "r2", text: "'The Murder': rapid, irregular semiquaver bursts synchronized to the editing cuts.", effect: "Music reinforces the violence and rhythm of the editing." },
+          { id: "r3", text: "Sudden silences followed by explosive entries.", effect: "Creates shock and suspense — silence is weaponized." },
+        ],
+      },
+      {
+        element: "Tempo",
+        letter: "T1",
+        features: [
+          { id: "t1", text: "Prelude: very fast (Allegro molto agitato).", effect: "Immediate sense of danger and instability." },
+          { id: "t2", text: "Slower, oppressive tempo for scenes in the Bates Motel parlour.", effect: "Slow music creates menace and dread rather than excitement." },
+        ],
+      },
+      {
+        element: "Tonality",
+        letter: "T2",
+        features: [
+          { id: "t2a", text: "'The Murder': largely atonal — no clear tonal centre.", effect: "Reflects the disturbed, unstable world of Norman Bates." },
+          { id: "t2b", text: "Prelude: ambiguous tonality using chromatic chords.", effect: "Tonal instability creates psychological unease from the start." },
+        ],
+      },
+      {
+        element: "Texture",
+        letter: "T3",
+        features: [
+          { id: "tx1", text: "Strings only — no woodwind, brass or percussion.", effect: "Stark, relentless, cold — no colour or warmth." },
+          { id: "tx2", text: "'The Murder': dense, full string texture; all registers simultaneously.", effect: "Overwhelming, oppressive — no escape." },
+          { id: "tx3", text: "Marion's theme: thin texture — violins only with simple accompaniment.", effect: "Innocence and vulnerability — her eventual fate feels more tragic." },
+        ],
+      },
+      {
+        element: "Dynamics",
+        letter: "D",
+        features: [
+          { id: "d1", text: "'The Murder': fff (very loud) throughout.", effect: "Overwhelming and brutal — maximum impact for maximum violence." },
+          { id: "d2", text: "Extreme contrast between quiet suspense cues (pp) and violent outbursts (fff).", effect: "Dynamic contrast is Herrmann's main tool for shock." },
+        ],
+      },
+      {
+        element: "Harmony",
+        letter: "H",
+        features: [
+          { id: "h1", text: "Chromatic clusters and unresolved dissonances.", effect: "Psychological instability and terror — never resolves to comfort." },
+          { id: "h2", text: "Tritone intervals prominently used.", effect: "'Devil's interval' — traditional association with evil and danger." },
+          { id: "h3", text: "No traditional cadences — chords never resolve satisfyingly.", effect: "Constant harmonic tension — no safety or closure." },
+        ],
+      },
+      {
+        element: "Instrumentation / Sonority",
+        letter: "I",
+        features: [
+          { id: "i1", text: "Strings only — no woodwind, brass or percussion.", effect: "Cold, relentless, monochromatic — the most distinctive sound in film music." },
+          { id: "i2", text: "Sul ponticello (bowing near the bridge) in 'The Murder' = harsh, scratchy tone.", effect: "Particularly violent, abrasive sound — the bowing mirrors the stabbing." },
+          { id: "i3", text: "Extended string techniques: col legno (with the wood of the bow), sul ponticello, high harmonics.", effect: "Pushes strings to their most extreme, disturbing sounds." },
+        ],
+      },
+    ],
+  },
+
+  {
+    id: "herrmann-psycho-marion",
+    title: "Bernard Herrmann – Marion",
+    composer: "Bernard Herrmann",
+    category: "Music for Film",
+    type: "Set Work",
+    elements: [
+      {
+        element: "Context",
+        letter: "C",
+        features: [
+          { id: "c1", text: "Film score (1960) for Alfred Hitchcock's Psycho — one of the most iconic and influential film scores ever written.", effect: "Herrmann and Hitchcock had a long creative partnership; the score is inseparable from the film's impact." },
+          { id: "c2", text: "Scored exclusively for string orchestra — Hitchcock initially asked for no music in the shower scene.", effect: "Herrmann's insistence on music for the shower scene changed cinema history." },
+          { id: "c3", text: "The shower scene cue 'The Murder' uses sul ponticello strings playing rapid semiquavers.", effect: "The stabbing motion of the bows mirrors the violence on screen." },
+        ],
+      },
+      {
+        element: "Melody",
+        letter: "M",
+        features: [
+          { id: "m1", text: "Prelude ('The Psycho Theme'): rapid, stabbing string figures — angular, repeated ostinato motifs rather than lyrical melody.", effect: "Creates immediate aggression and tension — no comfort of a singable tune." },
+          { id: "m2", text: "Marion's theme: gentle, lilting string melody in the early scenes.", effect: "Innocent, pastoral character — makes her murder more shocking by contrast." },
+          { id: "m3", text: "'The Murder': shrieking semiquaver figures — not a melody but a gesture.", effect: "Pure aggression — the sound of violence itself." },
+        ],
+      },
+      {
+        element: "Structure",
+        letter: "S",
+        features: [
+          { id: "s1", text: "Cue-based film score with leitmotifs — Prelude sets up the main material, which is then transformed throughout.", effect: "Provides narrative coherence." },
+          { id: "s2", text: "'The Murder' cue is precisely timed to the shower scene cuts — 45 seconds of music for 70 cuts.", effect: "One of the most precisely timed cues in film history." },
+        ],
+      },
+      {
+        element: "Rhythm & Metre",
+        letter: "R",
+        features: [
+          { id: "r1", text: "Prelude: rapid, driving semiquavers in 3/4 — frantic, relentless.", effect: "Unsettling from the very opening frame." },
+          { id: "r2", text: "'The Murder': rapid, irregular semiquaver bursts synchronized to the editing cuts.", effect: "Music reinforces the violence and rhythm of the editing." },
+          { id: "r3", text: "Sudden silences followed by explosive entries.", effect: "Creates shock and suspense — silence is weaponized." },
+        ],
+      },
+      {
+        element: "Tempo",
+        letter: "T1",
+        features: [
+          { id: "t1", text: "Prelude: very fast (Allegro molto agitato).", effect: "Immediate sense of danger and instability." },
+          { id: "t2", text: "Slower, oppressive tempo for scenes in the Bates Motel parlour.", effect: "Slow music creates menace and dread rather than excitement." },
+        ],
+      },
+      {
+        element: "Tonality",
+        letter: "T2",
+        features: [
+          { id: "t2a", text: "'The Murder': largely atonal — no clear tonal centre.", effect: "Reflects the disturbed, unstable world of Norman Bates." },
+          { id: "t2b", text: "Prelude: ambiguous tonality using chromatic chords.", effect: "Tonal instability creates psychological unease from the start." },
+        ],
+      },
+      {
+        element: "Texture",
+        letter: "T3",
+        features: [
+          { id: "tx1", text: "Strings only — no woodwind, brass or percussion.", effect: "Stark, relentless, cold — no colour or warmth." },
+          { id: "tx2", text: "'The Murder': dense, full string texture; all registers simultaneously.", effect: "Overwhelming, oppressive — no escape." },
+          { id: "tx3", text: "Marion's theme: thin texture — violins only with simple accompaniment.", effect: "Innocence and vulnerability — her eventual fate feels more tragic." },
+        ],
+      },
+      {
+        element: "Dynamics",
+        letter: "D",
+        features: [
+          { id: "d1", text: "'The Murder': fff (very loud) throughout.", effect: "Overwhelming and brutal — maximum impact for maximum violence." },
+          { id: "d2", text: "Extreme contrast between quiet suspense cues (pp) and violent outbursts (fff).", effect: "Dynamic contrast is Herrmann's main tool for shock." },
+        ],
+      },
+      {
+        element: "Harmony",
+        letter: "H",
+        features: [
+          { id: "h1", text: "Chromatic clusters and unresolved dissonances.", effect: "Psychological instability and terror — never resolves to comfort." },
+          { id: "h2", text: "Tritone intervals prominently used.", effect: "'Devil's interval' — traditional association with evil and danger." },
+          { id: "h3", text: "No traditional cadences — chords never resolve satisfyingly.", effect: "Constant harmonic tension — no safety or closure." },
+        ],
+      },
+      {
+        element: "Instrumentation / Sonority",
+        letter: "I",
+        features: [
+          { id: "i1", text: "Strings only — no woodwind, brass or percussion.", effect: "Cold, relentless, monochromatic — the most distinctive sound in film music." },
+          { id: "i2", text: "Sul ponticello (bowing near the bridge) in 'The Murder' = harsh, scratchy tone.", effect: "Particularly violent, abrasive sound — the bowing mirrors the stabbing." },
+          { id: "i3", text: "Extended string techniques: col legno (with the wood of the bow), sul ponticello, high harmonics.", effect: "Pushes strings to their most extreme, disturbing sounds." },
+        ],
+      },
+    ],
+  },
+
+  {
+    id: "herrmann-psycho-murder",
+    title: "Bernard Herrmann – The Murder (Shower Scene)",
+    composer: "Bernard Herrmann",
+    category: "Music for Film",
+    type: "Set Work",
+    elements: [
+      {
+        element: "Context",
+        letter: "C",
+        features: [
+          { id: "c1", text: "Film score (1960) for Alfred Hitchcock's Psycho — one of the most iconic and influential film scores ever written.", effect: "Herrmann and Hitchcock had a long creative partnership; the score is inseparable from the film's impact." },
+          { id: "c2", text: "Scored exclusively for string orchestra — Hitchcock initially asked for no music in the shower scene.", effect: "Herrmann's insistence on music for the shower scene changed cinema history." },
+          { id: "c3", text: "The shower scene cue 'The Murder' uses sul ponticello strings playing rapid semiquavers.", effect: "The stabbing motion of the bows mirrors the violence on screen." },
+        ],
+      },
+      {
+        element: "Melody",
+        letter: "M",
+        features: [
+          { id: "m1", text: "Prelude ('The Psycho Theme'): rapid, stabbing string figures — angular, repeated ostinato motifs rather than lyrical melody.", effect: "Creates immediate aggression and tension — no comfort of a singable tune." },
+          { id: "m2", text: "Marion's theme: gentle, lilting string melody in the early scenes.", effect: "Innocent, pastoral character — makes her murder more shocking by contrast." },
+          { id: "m3", text: "'The Murder': shrieking semiquaver figures — not a melody but a gesture.", effect: "Pure aggression — the sound of violence itself." },
+        ],
+      },
+      {
+        element: "Structure",
+        letter: "S",
+        features: [
+          { id: "s1", text: "Cue-based film score with leitmotifs — Prelude sets up the main material, which is then transformed throughout.", effect: "Provides narrative coherence." },
+          { id: "s2", text: "'The Murder' cue is precisely timed to the shower scene cuts — 45 seconds of music for 70 cuts.", effect: "One of the most precisely timed cues in film history." },
+        ],
+      },
+      {
+        element: "Rhythm & Metre",
+        letter: "R",
+        features: [
+          { id: "r1", text: "Prelude: rapid, driving semiquavers in 3/4 — frantic, relentless.", effect: "Unsettling from the very opening frame." },
+          { id: "r2", text: "'The Murder': rapid, irregular semiquaver bursts synchronized to the editing cuts.", effect: "Music reinforces the violence and rhythm of the editing." },
+          { id: "r3", text: "Sudden silences followed by explosive entries.", effect: "Creates shock and suspense — silence is weaponized." },
+        ],
+      },
+      {
+        element: "Tempo",
+        letter: "T1",
+        features: [
+          { id: "t1", text: "Prelude: very fast (Allegro molto agitato).", effect: "Immediate sense of danger and instability." },
+          { id: "t2", text: "Slower, oppressive tempo for scenes in the Bates Motel parlour.", effect: "Slow music creates menace and dread rather than excitement." },
+        ],
+      },
+      {
+        element: "Tonality",
+        letter: "T2",
+        features: [
+          { id: "t2a", text: "'The Murder': largely atonal — no clear tonal centre.", effect: "Reflects the disturbed, unstable world of Norman Bates." },
+          { id: "t2b", text: "Prelude: ambiguous tonality using chromatic chords.", effect: "Tonal instability creates psychological unease from the start." },
+        ],
+      },
+      {
+        element: "Texture",
+        letter: "T3",
+        features: [
+          { id: "tx1", text: "Strings only — no woodwind, brass or percussion.", effect: "Stark, relentless, cold — no colour or warmth." },
+          { id: "tx2", text: "'The Murder': dense, full string texture; all registers simultaneously.", effect: "Overwhelming, oppressive — no escape." },
+          { id: "tx3", text: "Marion's theme: thin texture — violins only with simple accompaniment.", effect: "Innocence and vulnerability — her eventual fate feels more tragic." },
+        ],
+      },
+      {
+        element: "Dynamics",
+        letter: "D",
+        features: [
+          { id: "d1", text: "'The Murder': fff (very loud) throughout.", effect: "Overwhelming and brutal — maximum impact for maximum violence." },
+          { id: "d2", text: "Extreme contrast between quiet suspense cues (pp) and violent outbursts (fff).", effect: "Dynamic contrast is Herrmann's main tool for shock." },
+        ],
+      },
+      {
+        element: "Harmony",
+        letter: "H",
+        features: [
+          { id: "h1", text: "Chromatic clusters and unresolved dissonances.", effect: "Psychological instability and terror — never resolves to comfort." },
+          { id: "h2", text: "Tritone intervals prominently used.", effect: "'Devil's interval' — traditional association with evil and danger." },
+          { id: "h3", text: "No traditional cadences — chords never resolve satisfyingly.", effect: "Constant harmonic tension — no safety or closure." },
+        ],
+      },
+      {
+        element: "Instrumentation / Sonority",
+        letter: "I",
+        features: [
+          { id: "i1", text: "Strings only — no woodwind, brass or percussion.", effect: "Cold, relentless, monochromatic — the most distinctive sound in film music." },
+          { id: "i2", text: "Sul ponticello (bowing near the bridge) in 'The Murder' = harsh, scratchy tone.", effect: "Particularly violent, abrasive sound — the bowing mirrors the stabbing." },
+          { id: "i3", text: "Extended string techniques: col legno (with the wood of the bow), sul ponticello, high harmonics.", effect: "Pushes strings to their most extreme, disturbing sounds." },
+        ],
+      },
+    ],
+  },
+
+  {
+    id: "herrmann-psycho-toys",
+    title: "Bernard Herrmann – The Toys",
+    composer: "Bernard Herrmann",
+    category: "Music for Film",
+    type: "Set Work",
+    elements: [
+      {
+        element: "Context",
+        letter: "C",
+        features: [
+          { id: "c1", text: "Film score (1960) for Alfred Hitchcock's Psycho — one of the most iconic and influential film scores ever written.", effect: "Herrmann and Hitchcock had a long creative partnership; the score is inseparable from the film's impact." },
+          { id: "c2", text: "Scored exclusively for string orchestra — Hitchcock initially asked for no music in the shower scene.", effect: "Herrmann's insistence on music for the shower scene changed cinema history." },
+          { id: "c3", text: "The shower scene cue 'The Murder' uses sul ponticello strings playing rapid semiquavers.", effect: "The stabbing motion of the bows mirrors the violence on screen." },
+        ],
+      },
+      {
+        element: "Melody",
+        letter: "M",
+        features: [
+          { id: "m1", text: "Prelude ('The Psycho Theme'): rapid, stabbing string figures — angular, repeated ostinato motifs rather than lyrical melody.", effect: "Creates immediate aggression and tension — no comfort of a singable tune." },
+          { id: "m2", text: "Marion's theme: gentle, lilting string melody in the early scenes.", effect: "Innocent, pastoral character — makes her murder more shocking by contrast." },
+          { id: "m3", text: "'The Murder': shrieking semiquaver figures — not a melody but a gesture.", effect: "Pure aggression — the sound of violence itself." },
+        ],
+      },
+      {
+        element: "Structure",
+        letter: "S",
+        features: [
+          { id: "s1", text: "Cue-based film score with leitmotifs — Prelude sets up the main material, which is then transformed throughout.", effect: "Provides narrative coherence." },
+          { id: "s2", text: "'The Murder' cue is precisely timed to the shower scene cuts — 45 seconds of music for 70 cuts.", effect: "One of the most precisely timed cues in film history." },
+        ],
+      },
+      {
+        element: "Rhythm & Metre",
+        letter: "R",
+        features: [
+          { id: "r1", text: "Prelude: rapid, driving semiquavers in 3/4 — frantic, relentless.", effect: "Unsettling from the very opening frame." },
+          { id: "r2", text: "'The Murder': rapid, irregular semiquaver bursts synchronized to the editing cuts.", effect: "Music reinforces the violence and rhythm of the editing." },
+          { id: "r3", text: "Sudden silences followed by explosive entries.", effect: "Creates shock and suspense — silence is weaponized." },
+        ],
+      },
+      {
+        element: "Tempo",
+        letter: "T1",
+        features: [
+          { id: "t1", text: "Prelude: very fast (Allegro molto agitato).", effect: "Immediate sense of danger and instability." },
+          { id: "t2", text: "Slower, oppressive tempo for scenes in the Bates Motel parlour.", effect: "Slow music creates menace and dread rather than excitement." },
+        ],
+      },
+      {
+        element: "Tonality",
+        letter: "T2",
+        features: [
+          { id: "t2a", text: "'The Murder': largely atonal — no clear tonal centre.", effect: "Reflects the disturbed, unstable world of Norman Bates." },
+          { id: "t2b", text: "Prelude: ambiguous tonality using chromatic chords.", effect: "Tonal instability creates psychological unease from the start." },
+        ],
+      },
+      {
+        element: "Texture",
+        letter: "T3",
+        features: [
+          { id: "tx1", text: "Strings only — no woodwind, brass or percussion.", effect: "Stark, relentless, cold — no colour or warmth." },
+          { id: "tx2", text: "'The Murder': dense, full string texture; all registers simultaneously.", effect: "Overwhelming, oppressive — no escape." },
+          { id: "tx3", text: "Marion's theme: thin texture — violins only with simple accompaniment.", effect: "Innocence and vulnerability — her eventual fate feels more tragic." },
+        ],
+      },
+      {
+        element: "Dynamics",
+        letter: "D",
+        features: [
+          { id: "d1", text: "'The Murder': fff (very loud) throughout.", effect: "Overwhelming and brutal — maximum impact for maximum violence." },
+          { id: "d2", text: "Extreme contrast between quiet suspense cues (pp) and violent outbursts (fff).", effect: "Dynamic contrast is Herrmann's main tool for shock." },
+        ],
+      },
+      {
+        element: "Harmony",
+        letter: "H",
+        features: [
+          { id: "h1", text: "Chromatic clusters and unresolved dissonances.", effect: "Psychological instability and terror — never resolves to comfort." },
+          { id: "h2", text: "Tritone intervals prominently used.", effect: "'Devil's interval' — traditional association with evil and danger." },
+          { id: "h3", text: "No traditional cadences — chords never resolve satisfyingly.", effect: "Constant harmonic tension — no safety or closure." },
+        ],
+      },
+      {
+        element: "Instrumentation / Sonority",
+        letter: "I",
+        features: [
+          { id: "i1", text: "Strings only — no woodwind, brass or percussion.", effect: "Cold, relentless, monochromatic — the most distinctive sound in film music." },
+          { id: "i2", text: "Sul ponticello (bowing near the bridge) in 'The Murder' = harsh, scratchy tone.", effect: "Particularly violent, abrasive sound — the bowing mirrors the stabbing." },
+          { id: "i3", text: "Extended string techniques: col legno (with the wood of the bow), sul ponticello, high harmonics.", effect: "Pushes strings to their most extreme, disturbing sounds." },
+        ],
+      },
+    ],
+  },
+
+  {
+    id: "herrmann-psycho-cellar",
+    title: "Bernard Herrmann – The Cellar",
+    composer: "Bernard Herrmann",
+    category: "Music for Film",
+    type: "Set Work",
+    elements: [
+      {
+        element: "Context",
+        letter: "C",
+        features: [
+          { id: "c1", text: "Film score (1960) for Alfred Hitchcock's Psycho — one of the most iconic and influential film scores ever written.", effect: "Herrmann and Hitchcock had a long creative partnership; the score is inseparable from the film's impact." },
+          { id: "c2", text: "Scored exclusively for string orchestra — Hitchcock initially asked for no music in the shower scene.", effect: "Herrmann's insistence on music for the shower scene changed cinema history." },
+          { id: "c3", text: "The shower scene cue 'The Murder' uses sul ponticello strings playing rapid semiquavers.", effect: "The stabbing motion of the bows mirrors the violence on screen." },
+        ],
+      },
+      {
+        element: "Melody",
+        letter: "M",
+        features: [
+          { id: "m1", text: "Prelude ('The Psycho Theme'): rapid, stabbing string figures — angular, repeated ostinato motifs rather than lyrical melody.", effect: "Creates immediate aggression and tension — no comfort of a singable tune." },
+          { id: "m2", text: "Marion's theme: gentle, lilting string melody in the early scenes.", effect: "Innocent, pastoral character — makes her murder more shocking by contrast." },
+          { id: "m3", text: "'The Murder': shrieking semiquaver figures — not a melody but a gesture.", effect: "Pure aggression — the sound of violence itself." },
+        ],
+      },
+      {
+        element: "Structure",
+        letter: "S",
+        features: [
+          { id: "s1", text: "Cue-based film score with leitmotifs — Prelude sets up the main material, which is then transformed throughout.", effect: "Provides narrative coherence." },
+          { id: "s2", text: "'The Murder' cue is precisely timed to the shower scene cuts — 45 seconds of music for 70 cuts.", effect: "One of the most precisely timed cues in film history." },
+        ],
+      },
+      {
+        element: "Rhythm & Metre",
+        letter: "R",
+        features: [
+          { id: "r1", text: "Prelude: rapid, driving semiquavers in 3/4 — frantic, relentless.", effect: "Unsettling from the very opening frame." },
+          { id: "r2", text: "'The Murder': rapid, irregular semiquaver bursts synchronized to the editing cuts.", effect: "Music reinforces the violence and rhythm of the editing." },
+          { id: "r3", text: "Sudden silences followed by explosive entries.", effect: "Creates shock and suspense — silence is weaponized." },
+        ],
+      },
+      {
+        element: "Tempo",
+        letter: "T1",
+        features: [
+          { id: "t1", text: "Prelude: very fast (Allegro molto agitato).", effect: "Immediate sense of danger and instability." },
+          { id: "t2", text: "Slower, oppressive tempo for scenes in the Bates Motel parlour.", effect: "Slow music creates menace and dread rather than excitement." },
+        ],
+      },
+      {
+        element: "Tonality",
+        letter: "T2",
+        features: [
+          { id: "t2a", text: "'The Murder': largely atonal — no clear tonal centre.", effect: "Reflects the disturbed, unstable world of Norman Bates." },
+          { id: "t2b", text: "Prelude: ambiguous tonality using chromatic chords.", effect: "Tonal instability creates psychological unease from the start." },
+        ],
+      },
+      {
+        element: "Texture",
+        letter: "T3",
+        features: [
+          { id: "tx1", text: "Strings only — no woodwind, brass or percussion.", effect: "Stark, relentless, cold — no colour or warmth." },
+          { id: "tx2", text: "'The Murder': dense, full string texture; all registers simultaneously.", effect: "Overwhelming, oppressive — no escape." },
+          { id: "tx3", text: "Marion's theme: thin texture — violins only with simple accompaniment.", effect: "Innocence and vulnerability — her eventual fate feels more tragic." },
+        ],
+      },
+      {
+        element: "Dynamics",
+        letter: "D",
+        features: [
+          { id: "d1", text: "'The Murder': fff (very loud) throughout.", effect: "Overwhelming and brutal — maximum impact for maximum violence." },
+          { id: "d2", text: "Extreme contrast between quiet suspense cues (pp) and violent outbursts (fff).", effect: "Dynamic contrast is Herrmann's main tool for shock." },
+        ],
+      },
+      {
+        element: "Harmony",
+        letter: "H",
+        features: [
+          { id: "h1", text: "Chromatic clusters and unresolved dissonances.", effect: "Psychological instability and terror — never resolves to comfort." },
+          { id: "h2", text: "Tritone intervals prominently used.", effect: "'Devil's interval' — traditional association with evil and danger." },
+          { id: "h3", text: "No traditional cadences — chords never resolve satisfyingly.", effect: "Constant harmonic tension — no safety or closure." },
+        ],
+      },
+      {
+        element: "Instrumentation / Sonority",
+        letter: "I",
+        features: [
+          { id: "i1", text: "Strings only — no woodwind, brass or percussion.", effect: "Cold, relentless, monochromatic — the most distinctive sound in film music." },
+          { id: "i2", text: "Sul ponticello (bowing near the bridge) in 'The Murder' = harsh, scratchy tone.", effect: "Particularly violent, abrasive sound — the bowing mirrors the stabbing." },
+          { id: "i3", text: "Extended string techniques: col legno (with the wood of the bow), sul ponticello, high harmonics.", effect: "Pushes strings to their most extreme, disturbing sounds." },
+        ],
+      },
+    ],
+  },
+
+  {
+    id: "herrmann-psycho-discovery",
+    title: "Bernard Herrmann – Discovery",
+    composer: "Bernard Herrmann",
+    category: "Music for Film",
+    type: "Set Work",
+    elements: [
+      {
+        element: "Context",
+        letter: "C",
+        features: [
+          { id: "c1", text: "Film score (1960) for Alfred Hitchcock's Psycho — one of the most iconic and influential film scores ever written.", effect: "Herrmann and Hitchcock had a long creative partnership; the score is inseparable from the film's impact." },
+          { id: "c2", text: "Scored exclusively for string orchestra — Hitchcock initially asked for no music in the shower scene.", effect: "Herrmann's insistence on music for the shower scene changed cinema history." },
+          { id: "c3", text: "The shower scene cue 'The Murder' uses sul ponticello strings playing rapid semiquavers.", effect: "The stabbing motion of the bows mirrors the violence on screen." },
+        ],
+      },
+      {
+        element: "Melody",
+        letter: "M",
+        features: [
+          { id: "m1", text: "Prelude ('The Psycho Theme'): rapid, stabbing string figures — angular, repeated ostinato motifs rather than lyrical melody.", effect: "Creates immediate aggression and tension — no comfort of a singable tune." },
+          { id: "m2", text: "Marion's theme: gentle, lilting string melody in the early scenes.", effect: "Innocent, pastoral character — makes her murder more shocking by contrast." },
+          { id: "m3", text: "'The Murder': shrieking semiquaver figures — not a melody but a gesture.", effect: "Pure aggression — the sound of violence itself." },
+        ],
+      },
+      {
+        element: "Structure",
+        letter: "S",
+        features: [
+          { id: "s1", text: "Cue-based film score with leitmotifs — Prelude sets up the main material, which is then transformed throughout.", effect: "Provides narrative coherence." },
+          { id: "s2", text: "'The Murder' cue is precisely timed to the shower scene cuts — 45 seconds of music for 70 cuts.", effect: "One of the most precisely timed cues in film history." },
+        ],
+      },
+      {
+        element: "Rhythm & Metre",
+        letter: "R",
+        features: [
+          { id: "r1", text: "Prelude: rapid, driving semiquavers in 3/4 — frantic, relentless.", effect: "Unsettling from the very opening frame." },
+          { id: "r2", text: "'The Murder': rapid, irregular semiquaver bursts synchronized to the editing cuts.", effect: "Music reinforces the violence and rhythm of the editing." },
+          { id: "r3", text: "Sudden silences followed by explosive entries.", effect: "Creates shock and suspense — silence is weaponized." },
+        ],
+      },
+      {
+        element: "Tempo",
+        letter: "T1",
+        features: [
+          { id: "t1", text: "Prelude: very fast (Allegro molto agitato).", effect: "Immediate sense of danger and instability." },
+          { id: "t2", text: "Slower, oppressive tempo for scenes in the Bates Motel parlour.", effect: "Slow music creates menace and dread rather than excitement." },
+        ],
+      },
+      {
+        element: "Tonality",
+        letter: "T2",
+        features: [
+          { id: "t2a", text: "'The Murder': largely atonal — no clear tonal centre.", effect: "Reflects the disturbed, unstable world of Norman Bates." },
+          { id: "t2b", text: "Prelude: ambiguous tonality using chromatic chords.", effect: "Tonal instability creates psychological unease from the start." },
+        ],
+      },
+      {
+        element: "Texture",
+        letter: "T3",
+        features: [
+          { id: "tx1", text: "Strings only — no woodwind, brass or percussion.", effect: "Stark, relentless, cold — no colour or warmth." },
+          { id: "tx2", text: "'The Murder': dense, full string texture; all registers simultaneously.", effect: "Overwhelming, oppressive — no escape." },
+          { id: "tx3", text: "Marion's theme: thin texture — violins only with simple accompaniment.", effect: "Innocence and vulnerability — her eventual fate feels more tragic." },
+        ],
+      },
+      {
+        element: "Dynamics",
+        letter: "D",
+        features: [
+          { id: "d1", text: "'The Murder': fff (very loud) throughout.", effect: "Overwhelming and brutal — maximum impact for maximum violence." },
+          { id: "d2", text: "Extreme contrast between quiet suspense cues (pp) and violent outbursts (fff).", effect: "Dynamic contrast is Herrmann's main tool for shock." },
+        ],
+      },
+      {
+        element: "Harmony",
+        letter: "H",
+        features: [
+          { id: "h1", text: "Chromatic clusters and unresolved dissonances.", effect: "Psychological instability and terror — never resolves to comfort." },
+          { id: "h2", text: "Tritone intervals prominently used.", effect: "'Devil's interval' — traditional association with evil and danger." },
+          { id: "h3", text: "No traditional cadences — chords never resolve satisfyingly.", effect: "Constant harmonic tension — no safety or closure." },
+        ],
+      },
+      {
+        element: "Instrumentation / Sonority",
+        letter: "I",
+        features: [
+          { id: "i1", text: "Strings only — no woodwind, brass or percussion.", effect: "Cold, relentless, monochromatic — the most distinctive sound in film music." },
+          { id: "i2", text: "Sul ponticello (bowing near the bridge) in 'The Murder' = harsh, scratchy tone.", effect: "Particularly violent, abrasive sound — the bowing mirrors the stabbing." },
+          { id: "i3", text: "Extended string techniques: col legno (with the wood of the bow), sul ponticello, high harmonics.", effect: "Pushes strings to their most extreme, disturbing sounds." },
+        ],
+      },
+    ],
+  },
+
+  {
+    id: "herrmann-psycho-finale",
+    title: "Bernard Herrmann – Finale",
+    composer: "Bernard Herrmann",
+    category: "Music for Film",
+    type: "Set Work",
+    elements: [
+      {
+        element: "Context",
+        letter: "C",
+        features: [
+          { id: "c1", text: "Film score (1960) for Alfred Hitchcock's Psycho — one of the most iconic and influential film scores ever written.", effect: "Herrmann and Hitchcock had a long creative partnership; the score is inseparable from the film's impact." },
+          { id: "c2", text: "Scored exclusively for string orchestra — Hitchcock initially asked for no music in the shower scene.", effect: "Herrmann's insistence on music for the shower scene changed cinema history." },
+          { id: "c3", text: "The shower scene cue 'The Murder' uses sul ponticello strings playing rapid semiquavers.", effect: "The stabbing motion of the bows mirrors the violence on screen." },
+        ],
+      },
+      {
+        element: "Melody",
+        letter: "M",
+        features: [
+          { id: "m1", text: "Prelude ('The Psycho Theme'): rapid, stabbing string figures — angular, repeated ostinato motifs rather than lyrical melody.", effect: "Creates immediate aggression and tension — no comfort of a singable tune." },
+          { id: "m2", text: "Marion's theme: gentle, lilting string melody in the early scenes.", effect: "Innocent, pastoral character — makes her murder more shocking by contrast." },
+          { id: "m3", text: "'The Murder': shrieking semiquaver figures — not a melody but a gesture.", effect: "Pure aggression — the sound of violence itself." },
+        ],
+      },
+      {
+        element: "Structure",
+        letter: "S",
+        features: [
+          { id: "s1", text: "Cue-based film score with leitmotifs — Prelude sets up the main material, which is then transformed throughout.", effect: "Provides narrative coherence." },
+          { id: "s2", text: "'The Murder' cue is precisely timed to the shower scene cuts — 45 seconds of music for 70 cuts.", effect: "One of the most precisely timed cues in film history." },
+        ],
+      },
+      {
+        element: "Rhythm & Metre",
+        letter: "R",
+        features: [
+          { id: "r1", text: "Prelude: rapid, driving semiquavers in 3/4 — frantic, relentless.", effect: "Unsettling from the very opening frame." },
+          { id: "r2", text: "'The Murder': rapid, irregular semiquaver bursts synchronized to the editing cuts.", effect: "Music reinforces the violence and rhythm of the editing." },
+          { id: "r3", text: "Sudden silences followed by explosive entries.", effect: "Creates shock and suspense — silence is weaponized." },
+        ],
+      },
+      {
+        element: "Tempo",
+        letter: "T1",
+        features: [
+          { id: "t1", text: "Prelude: very fast (Allegro molto agitato).", effect: "Immediate sense of danger and instability." },
+          { id: "t2", text: "Slower, oppressive tempo for scenes in the Bates Motel parlour.", effect: "Slow music creates menace and dread rather than excitement." },
+        ],
+      },
+      {
+        element: "Tonality",
+        letter: "T2",
+        features: [
+          { id: "t2a", text: "'The Murder': largely atonal — no clear tonal centre.", effect: "Reflects the disturbed, unstable world of Norman Bates." },
+          { id: "t2b", text: "Prelude: ambiguous tonality using chromatic chords.", effect: "Tonal instability creates psychological unease from the start." },
+        ],
+      },
+      {
+        element: "Texture",
+        letter: "T3",
+        features: [
+          { id: "tx1", text: "Strings only — no woodwind, brass or percussion.", effect: "Stark, relentless, cold — no colour or warmth." },
+          { id: "tx2", text: "'The Murder': dense, full string texture; all registers simultaneously.", effect: "Overwhelming, oppressive — no escape." },
+          { id: "tx3", text: "Marion's theme: thin texture — violins only with simple accompaniment.", effect: "Innocence and vulnerability — her eventual fate feels more tragic." },
+        ],
+      },
+      {
+        element: "Dynamics",
+        letter: "D",
+        features: [
+          { id: "d1", text: "'The Murder': fff (very loud) throughout.", effect: "Overwhelming and brutal — maximum impact for maximum violence." },
+          { id: "d2", text: "Extreme contrast between quiet suspense cues (pp) and violent outbursts (fff).", effect: "Dynamic contrast is Herrmann's main tool for shock." },
+        ],
+      },
+      {
+        element: "Harmony",
+        letter: "H",
+        features: [
+          { id: "h1", text: "Chromatic clusters and unresolved dissonances.", effect: "Psychological instability and terror — never resolves to comfort." },
+          { id: "h2", text: "Tritone intervals prominently used.", effect: "'Devil's interval' — traditional association with evil and danger." },
+          { id: "h3", text: "No traditional cadences — chords never resolve satisfyingly.", effect: "Constant harmonic tension — no safety or closure." },
+        ],
+      },
+      {
+        element: "Instrumentation / Sonority",
+        letter: "I",
+        features: [
+          { id: "i1", text: "Strings only — no woodwind, brass or percussion.", effect: "Cold, relentless, monochromatic — the most distinctive sound in film music." },
+          { id: "i2", text: "Sul ponticello (bowing near the bridge) in 'The Murder' = harsh, scratchy tone.", effect: "Particularly violent, abrasive sound — the bowing mirrors the stabbing." },
+          { id: "i3", text: "Extended string techniques: col legno (with the wood of the bow), sul ponticello, high harmonics.", effect: "Pushes strings to their most extreme, disturbing sounds." },
         ],
       },
     ],
