@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { flashcardData } from "@/data/flashcardData";
 import { useStudyState } from "@/hooks/use-study-state";
-import { BookOpen, FlaskConical, BarChart2, Clock, Flame, Target, ChevronRight } from "lucide-react";
+import { BookOpen, FlaskConical, BarChart2, Clock, Flame, Target, ChevronRight, Headphones } from "lucide-react";
 
 function getTimeLeft() {
   const exam = new Date("2026-06-08T09:00:00");
@@ -38,14 +38,15 @@ export default function Home() {
     return () => clearInterval(id);
   }, []);
 
-  // Overall stats
+  // Overall stats (set works only for the dashboard stats)
+  const setWorksDecks = flashcardData.filter((d) => d.type === "Set Work");
   let totalElements = 0;
   let confidentCount = 0;
   let nearlyCount = 0;
   let notyetCount = 0;
   let unseenCount = 0;
 
-  flashcardData.forEach((deck) => {
+  setWorksDecks.forEach((deck) => {
     const n = deck.elements.length;
     totalElements += n;
     const s = getDeckStats(deck.id, n);
@@ -66,14 +67,14 @@ export default function Home() {
   else if (urgencyDays < 30) { urgencyMsg = "Getting close. Prioritise your weakest works."; urgencyColor = "text-warning"; }
   else { urgencyMsg = "Good time to build strong foundations."; urgencyColor = "text-success"; }
 
-  // Category completeness summary
+  // Category completeness summary (set works only)
   const categories = [
     "Vocal Music", "Instrumental Music", "Music for Film",
     "Popular Music & Jazz", "Fusions", "New Directions"
   ] as const;
 
   const catStats = categories.map((cat) => {
-    const decks = flashcardData.filter((d) => d.category === cat);
+    const decks = setWorksDecks.filter((d) => d.category === cat);
     const totalEl = decks.reduce((a, d) => a + d.elements.length, 0);
     let score = 0;
     decks.forEach((d) => {
@@ -117,39 +118,50 @@ export default function Home() {
         <p className={`text-sm mt-3 font-medium ${urgencyColor}`}>{urgencyMsg}</p>
       </div>
 
-      {/* Quick actions */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Link href="/set-works" className="card-panel card-hover p-5 group flex items-start gap-4">
-          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/20 transition-colors">
-            <BookOpen className="w-5 h-5 text-primary" />
+      {/* Quick actions — 2×2 grid on mobile, 4 columns on larger screens */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <Link href="/set-works" className="card-panel card-hover p-5 group flex items-start gap-3">
+          <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/20 transition-colors">
+            <BookOpen className="w-4 h-4 text-primary" />
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-foreground">Set Works</h3>
-            <p className="text-sm text-muted-foreground mt-0.5">Memorise DR T SMITH elements</p>
+            <h3 className="font-semibold text-foreground text-sm">Set Works</h3>
+            <p className="text-xs text-muted-foreground mt-0.5 leading-snug">Memorise DR T SMITH elements</p>
           </div>
-          <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors mt-1" />
+          <ChevronRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary transition-colors mt-0.5 shrink-0" />
         </Link>
 
-        <Link href="/test" className="card-panel card-hover p-5 group flex items-start gap-4">
-          <div className="w-10 h-10 rounded-lg bg-indigo-50 flex items-center justify-center shrink-0 group-hover:bg-indigo-100 transition-colors">
-            <FlaskConical className="w-5 h-5 text-indigo-600" />
+        <Link href="/wider-listening" className="card-panel card-hover p-5 group flex items-start gap-3">
+          <div className="w-9 h-9 rounded-lg bg-violet-50 flex items-center justify-center shrink-0 group-hover:bg-violet-100 transition-colors">
+            <Headphones className="w-4 h-4 text-violet-600" />
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-foreground">Test Mode</h3>
-            <p className="text-sm text-muted-foreground mt-0.5">AI checks your recall</p>
+            <h3 className="font-semibold text-foreground text-sm">Wider Listening</h3>
+            <p className="text-xs text-muted-foreground mt-0.5 leading-snug">Compare &amp; contrast pieces</p>
           </div>
-          <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-indigo-600 transition-colors mt-1" />
+          <ChevronRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-violet-600 transition-colors mt-0.5 shrink-0" />
         </Link>
 
-        <Link href="/progress" className="card-panel card-hover p-5 group flex items-start gap-4">
-          <div className="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center shrink-0 group-hover:bg-emerald-100 transition-colors">
-            <BarChart2 className="w-5 h-5 text-emerald-600" />
+        <Link href="/test" className="card-panel card-hover p-5 group flex items-start gap-3">
+          <div className="w-9 h-9 rounded-lg bg-indigo-50 flex items-center justify-center shrink-0 group-hover:bg-indigo-100 transition-colors">
+            <FlaskConical className="w-4 h-4 text-indigo-600" />
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-foreground">Progress</h3>
-            <p className="text-sm text-muted-foreground mt-0.5">Track your mastery</p>
+            <h3 className="font-semibold text-foreground text-sm">Test Mode</h3>
+            <p className="text-xs text-muted-foreground mt-0.5 leading-snug">AI checks your recall</p>
           </div>
-          <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-emerald-600 transition-colors mt-1" />
+          <ChevronRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-indigo-600 transition-colors mt-0.5 shrink-0" />
+        </Link>
+
+        <Link href="/progress" className="card-panel card-hover p-5 group flex items-start gap-3">
+          <div className="w-9 h-9 rounded-lg bg-emerald-50 flex items-center justify-center shrink-0 group-hover:bg-emerald-100 transition-colors">
+            <BarChart2 className="w-4 h-4 text-emerald-600" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <h3 className="font-semibold text-foreground text-sm">Progress</h3>
+            <p className="text-xs text-muted-foreground mt-0.5 leading-snug">Track your mastery</p>
+          </div>
+          <ChevronRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-emerald-600 transition-colors mt-0.5 shrink-0" />
         </Link>
       </div>
 

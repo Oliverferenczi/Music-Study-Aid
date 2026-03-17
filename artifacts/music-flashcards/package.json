@@ -75,6 +75,7 @@
     "zod": "catalog:"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.99.2",
     "@workspace/replit-auth-web": "workspace:*",
     "canvas-confetti": "^1.9.4"
   }

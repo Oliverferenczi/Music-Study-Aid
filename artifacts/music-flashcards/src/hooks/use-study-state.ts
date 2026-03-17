@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useAppAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/lib/supabase";
 
 export type CardRating = "confident" | "nearly" | "notyet" | "unseen";
 
@@ -18,25 +19,20 @@ export interface DeckProgress {
 
 const STORAGE_KEY = "music-flashcards-progress-v2";
 
-async function fetchServerProgress(): Promise<Record<string, DeckProgress> | null> {
+async function fetchSupabaseProgress(): Promise<Record<string, DeckProgress> | null> {
   try {
-    const res = await fetch("/api/progress", { credentials: "include" });
-    if (!res.ok) return null;
-    const data = await res.json() as { progress: Record<string, DeckProgress> };
-    return data.progress ?? null;
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return null;
+    const raw = user.user_metadata?.progress as Record<string, DeckProgress> | undefined;
+    return raw ?? null;
   } catch {
     return null;
   }
 }
 
-async function saveServerProgress(progress: Record<string, DeckProgress>): Promise<void> {
+async function saveSupabaseProgress(progress: Record<string, DeckProgress>): Promise<void> {
   try {
-    await fetch("/api/progress", {
-      method: "PUT",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ progress }),
-    });
+    await supabase.auth.updateUser({ data: { progress } });
   } catch {
   }
 }
@@ -74,7 +70,7 @@ export function useStudyState() {
     const local: Record<string, DeckProgress> = localRaw ? JSON.parse(localRaw) : {};
 
     if (isAuthenticated) {
-      fetchServerProgress().then((server) => {
+      fetchSupabaseProgress().then((server) => {
         if (server && Object.keys(server).length > 0) {
           const merged = mergeProgress(local, server);
           setProgress(merged);
@@ -82,7 +78,7 @@ export function useStudyState() {
         } else {
           setProgress(local);
           if (Object.keys(local).length > 0) {
-            saveServerProgress(local);
+            saveSupabaseProgress(local);
           }
         }
         setSynced(true);
@@ -100,8 +96,8 @@ export function useStudyState() {
       if (isAuthenticated) {
         if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
         saveTimeoutRef.current = setTimeout(() => {
-          saveServerProgress(next);
-        }, 1000);
+          saveSupabaseProgress(next);
+        }, 2000);
       }
     },
     [isAuthenticated]

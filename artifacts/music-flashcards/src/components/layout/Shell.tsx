@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { BookOpen, Home, BarChart2, PenLine, FlaskConical, LogIn, LogOut, User } from "lucide-react";
+import { BookOpen, Home, BarChart2, PenLine, FlaskConical, LogIn, LogOut, User, Headphones } from "lucide-react";
 import { useAppAuth } from "@/contexts/AuthContext";
 
 export function Shell({ children }: { children: React.ReactNode }) {
@@ -10,6 +10,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const navItems = [
     { href: "/", label: "Home", icon: Home },
     { href: "/set-works", label: "Set Works", icon: BookOpen },
+    { href: "/wider-listening", label: "Wider Listening", icon: Headphones },
     { href: "/test", label: "Test Mode", icon: FlaskConical },
     { href: "/progress", label: "Progress", icon: BarChart2 },
     { href: "/edit", label: "Edit Cards", icon: PenLine },
@@ -20,7 +21,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {/* Mobile Nav */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-border pb-safe">
         <ul className="flex items-center justify-around p-2">
-          {navItems.slice(0,4).map((item) => {
+          {navItems.slice(0, 5).map((item) => {
             const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
             return (
               <li key={item.href}>
@@ -51,8 +52,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
           <p className="text-xs text-muted-foreground mt-1.5">A-Level Revision</p>
         </div>
-        
-        <div className="px-3 py-4 flex-1">
+
+        <div className="px-3 py-4 flex-1 overflow-y-auto">
           <p className="px-2 text-[10px] font-semibold text-muted-foreground uppercase tracking-widest mb-2">Navigation</p>
           <ul className="space-y-0.5">
             {navItems.map((item) => {
@@ -83,15 +84,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
             isAuthenticated ? (
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2">
-                  {user?.profileImageUrl ? (
-                    <img src={user.profileImageUrl} alt="" className="w-6 h-6 rounded-full object-cover" />
-                  ) : (
-                    <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center">
-                      <User className="w-3.5 h-3.5 text-primary" />
-                    </div>
-                  )}
+                  <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center">
+                    <User className="w-3.5 h-3.5 text-primary" />
+                  </div>
                   <span className="text-xs text-foreground font-medium truncate max-w-[120px]">
-                    {user?.firstName ?? user?.email ?? "You"}
+                    {user?.email?.split("@")[0] ?? "You"}
                   </span>
                 </div>
                 <button
