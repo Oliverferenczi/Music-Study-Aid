@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { BookOpen, Home, BarChart2, PenLine, FlaskConical, LogIn, LogOut, User, Headphones } from "lucide-react";
+import { BookOpen, Home, BarChart2, PenLine, FlaskConical, LogIn, LogOut, User, Headphones, Library } from "lucide-react";
 import { useAppAuth } from "@/contexts/AuthContext";
 
 export function Shell({ children }: { children: React.ReactNode }) {
@@ -14,14 +14,15 @@ export function Shell({ children }: { children: React.ReactNode }) {
     { href: "/test", label: "Test Mode", icon: FlaskConical },
     { href: "/progress", label: "Progress", icon: BarChart2 },
     { href: "/edit", label: "Edit Cards", icon: PenLine },
+    { href: "/resources", label: "Resources", icon: Library },
   ];
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col md:flex-row overflow-hidden">
       {/* Mobile Nav */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-border pb-safe">
-        <ul className="flex items-center justify-around p-2">
-          {navItems.slice(0, 5).map((item) => {
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-border pb-safe overflow-x-auto">
+        <ul className="flex items-center justify-around p-2 min-w-min">
+          {navItems.map((item) => {
             const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
             return (
               <li key={item.href}>

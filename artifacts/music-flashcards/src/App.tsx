@@ -14,6 +14,7 @@ import Progress from "@/pages/Progress";
 import WiderListening from "@/pages/WiderListening";
 import Edit from "@/pages/Edit";
 import Test from "@/pages/Test";
+import Resources from "@/pages/Resources";
 
 const queryClient = new QueryClient();
 
@@ -28,6 +29,7 @@ function Router() {
         <Route path="/progress" component={Progress} />
         <Route path="/wider-listening" component={WiderListening} />
         <Route path="/edit" component={Edit} />
+        <Route path="/resources" component={Resources} />
         <Route path="/test" component={Test} />
         <Route path="/test/:id" component={Test} />
         <Route component={NotFound} />
