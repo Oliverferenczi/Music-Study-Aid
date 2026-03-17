@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { useEditableData } from "@/hooks/use-editable-data";
-import { PenLine, Plus, Trash2, RotateCcw, ChevronDown, ChevronRight, Check, X, BookOpen, Headphones } from "lucide-react";
+import { useCustomWL } from "@/hooks/use-custom-wl";
+import {
+  PenLine, Plus, Trash2, RotateCcw, ChevronDown, ChevronRight,
+  Check, X, BookOpen, Headphones, Users,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const CATEGORIES = [
@@ -22,41 +26,92 @@ interface EditingState {
   widerListening: string;
 }
 
+interface AddState {
+  composerName?: string;
+  pieceName?: string;
+  input: string;
+}
+
 export default function Edit() {
   const { getAllDecks, updateFeatureText, addFeature, deleteFeature, resetDeck } = useEditableData();
+  const {
+    customComposers,
+    addComposer,
+    deleteComposer,
+    addPiece,
+    deletePiece,
+    isCustomComposer,
+    isCustomPiece,
+  } = useCustomWL();
+
   const allDecks = getAllDecks();
 
   const [section, setSection] = useState<"Set Work" | "Wider Listening" | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
+  const [selectedComposer, setSelectedComposer] = useState<string | null>(null);
   const [openDeck, setOpenDeck] = useState<string | null>(null);
   const [openElement, setOpenElement] = useState<string | null>(null);
   const [editing, setEditing] = useState<EditingState | null>(null);
+  const [addState, setAddState] = useState<AddState | null>(null);
 
-  const startEdit = (deckId: string, elementLetter: string, featureId: string, text: string, effect?: string, widerListening?: string) => {
+  const startEdit = (
+    deckId: string,
+    elementLetter: string,
+    featureId: string,
+    text: string,
+    effect?: string,
+    widerListening?: string
+  ) => {
     setEditing({ deckId, elementLetter, featureId, text, effect: effect ?? "", widerListening: widerListening ?? "" });
   };
 
   const saveEdit = () => {
     if (!editing) return;
-    updateFeatureText(editing.deckId, editing.elementLetter, editing.featureId, editing.text, editing.effect || undefined, editing.widerListening || undefined);
+    updateFeatureText(
+      editing.deckId,
+      editing.elementLetter,
+      editing.featureId,
+      editing.text,
+      editing.effect || undefined,
+      editing.widerListening || undefined
+    );
     setEditing(null);
   };
 
   const cancelEdit = () => setEditing(null);
 
-  const goBack = () => {
-    if (selectedCategory) { setSelectedCategory(null); setOpenDeck(null); setOpenElement(null); setEditing(null); }
-    else { setSection(null); }
+  const resetAll = () => {
+    setSelectedCategory(null);
+    setSelectedComposer(null);
+    setOpenDeck(null);
+    setOpenElement(null);
+    setEditing(null);
+    setAddState(null);
   };
 
-  // ── Step 0: Choose section ──────────────────────────────────────────
+  const goBack = () => {
+    if (selectedComposer) {
+      setSelectedComposer(null);
+      setOpenDeck(null);
+      setOpenElement(null);
+      setEditing(null);
+      setAddState(null);
+    } else if (selectedCategory) {
+      setSelectedCategory(null);
+      setAddState(null);
+    } else {
+      setSection(null);
+    }
+  };
+
+  // ── Step 0: Section picker ──────────────────────────────────────────
   if (!section) {
     return (
       <div className="space-y-6 max-w-3xl">
         <header>
           <h1 className="text-2xl font-display font-bold">Edit Cards</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Customise any feature. Your edits are saved locally and don't affect others.
+            Customise features, add your own composers and pieces.
           </p>
         </header>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -73,7 +128,6 @@ export default function Edit() {
             </div>
             <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
           </button>
-
           <button
             onClick={() => setSection("Wider Listening")}
             className="card-panel card-hover p-6 text-left group flex items-center gap-4"
@@ -83,7 +137,7 @@ export default function Edit() {
             </div>
             <div className="flex-1">
               <h3 className="font-semibold text-foreground">Wider Listening</h3>
-              <p className="text-xs text-muted-foreground mt-0.5">Edit free-form features</p>
+              <p className="text-xs text-muted-foreground mt-0.5">Edit features · Add composers & pieces</p>
             </div>
             <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
           </button>
@@ -92,22 +146,32 @@ export default function Edit() {
     );
   }
 
-  // ── Step 1: Choose category ─────────────────────────────────────────
+  const sectionDecks = allDecks.filter((d) => d.type === section);
+
+  // ── Step 1: Category grid ───────────────────────────────────────────
   if (!selectedCategory) {
-    const sectionDecks = allDecks.filter((d) => d.type === section);
     return (
       <div className="space-y-6 max-w-3xl">
-        <button onClick={goBack} className="text-sm text-primary hover:underline font-medium flex items-center gap-1">
-          ← Edit Cards
-        </button>
+        <nav className="flex items-center gap-1.5 text-sm">
+          <button onClick={() => setSection(null)} className="text-primary font-medium hover:underline">
+            Edit Cards
+          </button>
+          <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
+          <span className="font-medium">{section === "Set Work" ? "Set Works" : "Wider Listening"}</span>
+        </nav>
         <header>
-          <h1 className="text-2xl font-display font-bold">{section === "Set Work" ? "Set Works" : "Wider Listening"}</h1>
-          <p className="text-sm text-muted-foreground mt-1">Choose a category to browse.</p>
+          <h1 className="text-2xl font-display font-bold">
+            {section === "Set Work" ? "Set Works" : "Wider Listening"}
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">Choose a category.</p>
         </header>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {CATEGORIES.map((cat) => {
             const count = sectionDecks.filter((d) => d.category === cat).length;
-            if (count === 0) return null;
+            const customCatComps = section === "Wider Listening"
+              ? customComposers.filter((c) => c.category === cat).length
+              : 0;
+            if (count === 0 && customCatComps === 0 && section === "Set Work") return null;
             return (
               <button
                 key={cat}
@@ -116,7 +180,10 @@ export default function Edit() {
               >
                 <div className="flex-1 min-w-0">
                   <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors">{cat}</h3>
-                  <p className="text-xs text-muted-foreground mt-0.5">{count} piece{count !== 1 ? "s" : ""}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {count} piece{count !== 1 ? "s" : ""}
+                    {customCatComps > 0 ? ` · ${customCatComps} custom composer${customCatComps !== 1 ? "s" : ""}` : ""}
+                  </p>
                 </div>
                 <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0 group-hover:text-primary transition-colors" />
               </button>
@@ -127,239 +194,480 @@ export default function Edit() {
     );
   }
 
-  // ── Step 2: Deck list for category ──────────────────────────────────
-  const categoryDecks = allDecks.filter((d) => d.type === section && d.category === selectedCategory);
+  const categoryDecks = sectionDecks.filter((d) => d.category === selectedCategory);
+
+  // ── Step 2 (WL only): Composer list ────────────────────────────────
+  if (section === "Wider Listening" && !selectedComposer) {
+    const baseComposers = [...new Set(categoryDecks.map((d) => d.composer))];
+    const customCatComposers = customComposers.filter((c) => c.category === selectedCategory);
+    const allComposers = [
+      ...baseComposers,
+      ...customCatComposers.filter((c) => !baseComposers.includes(c.name)).map((c) => c.name),
+    ];
+
+    return (
+      <div className="space-y-6 max-w-3xl">
+        <nav className="flex items-center gap-1.5 text-sm flex-wrap">
+          <button onClick={() => setSection(null)} className="text-primary font-medium hover:underline">Edit Cards</button>
+          <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
+          <button onClick={goBack} className="text-primary font-medium hover:underline">Wider Listening</button>
+          <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
+          <span className="font-medium">{selectedCategory}</span>
+        </nav>
+        <header>
+          <h1 className="text-2xl font-display font-bold">{selectedCategory}</h1>
+          <p className="text-sm text-muted-foreground mt-1">Select a composer to edit their pieces.</p>
+        </header>
+
+        <div className="space-y-2">
+          {allComposers.map((composer) => {
+            const composerDecks = categoryDecks.filter((d) => d.composer === composer);
+            const custom = isCustomComposer(composer, selectedCategory);
+            const customComp = customCatComposers.find((c) => c.name === composer);
+            return (
+              <div key={composer} className="flex items-center gap-2">
+                <button
+                  onClick={() => setSelectedComposer(composer)}
+                  className="card-panel card-hover flex-1 text-left p-4 group flex items-center gap-3"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center shrink-0">
+                    <Headphones className="w-4 h-4 text-muted-foreground" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <p className="font-semibold text-sm group-hover:text-primary transition-colors">{composer}</p>
+                      {custom && (
+                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary/10 text-primary">My addition</span>
+                      )}
+                    </div>
+                    <p className="text-xs text-muted-foreground">{composerDecks.length} piece{composerDecks.length !== 1 ? "s" : ""}</p>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0 group-hover:text-primary transition-colors" />
+                </button>
+                {custom && customComp && (
+                  <button
+                    onClick={() => {
+                      if (confirm(`Delete ${composer} and all their pieces? This cannot be undone.`))
+                        deleteComposer(customComp.id);
+                    }}
+                    className="p-2 rounded hover:bg-red-50 text-muted-foreground hover:text-destructive transition-colors shrink-0"
+                    title="Delete composer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            );
+          })}
+
+          {/* Add Composer */}
+          {addState && addState.composerName === undefined && addState.pieceName === undefined ? (
+            <div className="card-panel p-4 space-y-3 border-primary/30">
+              <p className="text-sm font-semibold">New composer / artist</p>
+              <input
+                autoFocus
+                className="w-full border border-border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                placeholder="e.g. John Adams"
+                value={addState.input}
+                onChange={(e) => setAddState({ ...addState, input: e.target.value })}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && addState.input.trim()) {
+                    addComposer(addState.input, selectedCategory);
+                    setAddState(null);
+                  }
+                  if (e.key === "Escape") setAddState(null);
+                }}
+              />
+              <div className="flex gap-2">
+                <button
+                  onClick={() => { if (addState.input.trim()) { addComposer(addState.input, selectedCategory); setAddState(null); } }}
+                  className="btn-primary text-xs flex items-center gap-1"
+                >
+                  <Check className="w-3 h-3" /> Save
+                </button>
+                <button onClick={() => setAddState(null)} className="btn-secondary text-xs flex items-center gap-1">
+                  <X className="w-3 h-3" /> Cancel
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              onClick={() => setAddState({ input: "" })}
+              className="w-full flex items-center gap-2 px-4 py-3 rounded-lg border border-dashed border-border text-sm text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+            >
+              <Plus className="w-4 h-4" /> Add Composer
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // ── Step 2 (Set Works) / Step 3 (WL): Deck list ─────────────────────
+  const displayDecks = section === "Wider Listening" && selectedComposer
+    ? categoryDecks.filter((d) => d.composer === selectedComposer)
+    : categoryDecks;
+
+  const breadcrumb = section === "Wider Listening" && selectedComposer ? (
+    <nav className="flex items-center gap-1.5 text-sm flex-wrap">
+      <button onClick={() => setSection(null)} className="text-primary font-medium hover:underline">Edit Cards</button>
+      <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
+      <button onClick={() => { setSelectedCategory(null); setSelectedComposer(null); }} className="text-primary font-medium hover:underline">Wider Listening</button>
+      <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
+      <button onClick={() => setSelectedComposer(null)} className="text-primary font-medium hover:underline">{selectedCategory}</button>
+      <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
+      <span className="font-medium">{selectedComposer}</span>
+    </nav>
+  ) : (
+    <nav className="flex items-center gap-1.5 text-sm flex-wrap">
+      <button onClick={() => setSection(null)} className="text-primary font-medium hover:underline">Edit Cards</button>
+      <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
+      <button onClick={goBack} className="text-primary font-medium hover:underline">
+        {section === "Set Work" ? "Set Works" : "Wider Listening"}
+      </button>
+      <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
+      <span className="font-medium">{selectedCategory}</span>
+    </nav>
+  );
 
   return (
     <div className="space-y-6 max-w-3xl">
-      <button onClick={goBack} className="text-sm text-primary hover:underline font-medium flex items-center gap-1">
-        ← {section === "Set Work" ? "Set Works" : "Wider Listening"}
-      </button>
+      {breadcrumb}
       <header>
         <p className="section-label">{section === "Set Work" ? "Set Works" : "Wider Listening"}</p>
-        <h1 className="text-2xl font-display font-bold">{selectedCategory}</h1>
+        <h1 className="text-2xl font-display font-bold">
+          {section === "Wider Listening" && selectedComposer ? selectedComposer : selectedCategory}
+        </h1>
       </header>
 
       <div className="space-y-2">
-        {categoryDecks.map((deck) => {
+        {displayDecks.map((deck) => {
           const isOpen = openDeck === deck.id;
           const shortTitle = deck.title.replace(`${deck.composer} – `, "");
           const isWL = deck.type === "Wider Listening";
+          const isCustomDeck = deck.id.startsWith("custom-wl-");
 
           return (
             <div key={deck.id} className="card-panel overflow-hidden">
-              {/* Deck header */}
-              <button
-                onClick={() => { setOpenDeck(isOpen ? null : deck.id); setOpenElement(null); setEditing(null); }}
-                className="w-full flex items-center gap-3 p-4 text-left hover:bg-muted/50 transition-colors"
-              >
-                {isOpen ? <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />}
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs text-muted-foreground">{deck.composer}</p>
-                  <p className="font-semibold text-sm text-foreground">{shortTitle}</p>
-                </div>
-                {!deck.id.startsWith("custom-wl-") && (
+              <div className="flex items-center">
+                <button
+                  onClick={() => { setOpenDeck(isOpen ? null : deck.id); setOpenElement(null); setEditing(null); }}
+                  className="flex-1 flex items-center gap-3 p-4 text-left hover:bg-muted/50 transition-colors min-w-0"
+                >
+                  {isOpen ? <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />}
+                  <div className="flex-1 min-w-0">
+                    {!isWL && <p className="text-xs text-muted-foreground">{deck.composer}</p>}
+                    <p className="font-semibold text-sm text-foreground">{shortTitle}</p>
+                  </div>
+                </button>
+                {!isCustomDeck ? (
                   <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (confirm(`Reset "${shortTitle}" to original data?`)) resetDeck(deck.id);
-                    }}
-                    className="text-xs text-muted-foreground hover:text-destructive flex items-center gap-1 transition-colors px-2 py-1 rounded hover:bg-red-50"
+                    onClick={() => { if (confirm(`Reset "${shortTitle}" to original data?`)) { resetDeck(deck.id); setOpenDeck(null); } }}
+                    className="text-xs text-muted-foreground hover:text-destructive flex items-center gap-1 transition-colors px-3 py-2 rounded hover:bg-red-50 shrink-0 mr-2"
                   >
                     <RotateCcw className="w-3 h-3" /> Reset
                   </button>
+                ) : (
+                  <button
+                    onClick={() => { if (confirm(`Delete "${shortTitle}"? This cannot be undone.`)) { deletePiece(deck.id); setOpenDeck(null); } }}
+                    className="p-2 mr-2 rounded hover:bg-red-50 text-muted-foreground hover:text-destructive transition-colors shrink-0"
+                    title="Delete piece"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
                 )}
-              </button>
+              </div>
 
-              {/* Elements / features */}
               {isOpen && (
                 <div className="border-t border-border">
                   {isWL ? (
-                    // ── Wider Listening: flat feature list ──
-                    <div className="px-4 pb-4 pt-3 space-y-2">
-                      {deck.elements[0]?.features.map((f) => {
-                        const isThis = editing?.featureId === f.id && editing?.deckId === deck.id;
-                        if (isThis && editing) {
-                          return (
-                            <div key={f.id} className="bg-white rounded-lg p-3 border border-primary/30 space-y-2">
-                              <label className="section-label block mb-1">Feature</label>
-                              <textarea
-                                autoFocus
-                                className="w-full border border-border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
-                                rows={3}
-                                value={editing.text}
-                                onChange={(e) => setEditing({ ...editing, text: e.target.value })}
-                              />
-                              <div className="flex gap-2">
-                                <button onClick={saveEdit} className="btn-primary text-xs flex items-center gap-1">
-                                  <Check className="w-3 h-3" /> Save
-                                </button>
-                                <button onClick={cancelEdit} className="btn-secondary text-xs flex items-center gap-1">
-                                  <X className="w-3 h-3" /> Cancel
-                                </button>
-                              </div>
-                            </div>
-                          );
-                        }
-                        return (
-                          <div
-                            key={f.id}
-                            className="bg-white rounded-lg p-3 group flex gap-3 items-start border border-transparent hover:border-border transition-colors"
-                          >
-                            <div className="flex-1 min-w-0">
-                              <p className="text-sm text-foreground leading-snug">{f.text}</p>
-                            </div>
-                            <div className="flex gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-                              <button
-                                onClick={() => startEdit(deck.id, deck.elements[0].letter, f.id, f.text)}
-                                className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-                                title="Edit"
-                              >
-                                <PenLine className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                onClick={() => {
-                                  if (deck.elements[0].features.length <= 1) { alert("You must have at least 1 feature."); return; }
-                                  if (confirm("Delete this feature?")) deleteFeature(deck.id, deck.elements[0].letter, f.id);
-                                }}
-                                className="p-1.5 rounded hover:bg-red-50 text-muted-foreground hover:text-destructive transition-colors"
-                                title="Delete"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                      <button
-                        onClick={() => addFeature(deck.id, deck.elements[0]?.letter ?? "WL")}
-                        className="w-full flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-border text-sm text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
-                      >
-                        <Plus className="w-4 h-4" /> Add feature
-                      </button>
-                    </div>
+                    <WLFeatureList
+                      deck={deck}
+                      editing={editing}
+                      onStartEdit={startEdit}
+                      onSaveEdit={saveEdit}
+                      onCancelEdit={cancelEdit}
+                      onAdd={() => addFeature(deck.id, deck.elements[0]?.letter ?? "WL")}
+                      onDelete={(fId) => {
+                        if (deck.elements[0].features.length <= 1) { alert("Must have at least 1 feature."); return; }
+                        if (confirm("Delete this feature?")) deleteFeature(deck.id, deck.elements[0].letter, fId);
+                      }}
+                      setEditing={setEditing}
+                    />
                   ) : (
-                    // ── Set Works: element accordion ──
-                    deck.elements.map((el) => {
-                      const elKey = `${deck.id}::${el.letter}`;
-                      const isElOpen = openElement === elKey;
-
-                      return (
-                        <div key={el.letter} className="border-b border-border last:border-0">
-                          <button
-                            onClick={() => { setOpenElement(isElOpen ? null : elKey); setEditing(null); }}
-                            className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-muted/30 transition-colors"
-                          >
-                            <span className="w-6 h-6 rounded text-[10px] font-bold flex items-center justify-center shrink-0 bg-muted text-muted-foreground">
-                              {el.letter}
-                            </span>
-                            <span className="text-sm font-medium flex-1">{el.element}</span>
-                            <span className="text-xs text-muted-foreground">{el.features.length} features</span>
-                            {isElOpen ? <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" /> : <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />}
-                          </button>
-
-                          {isElOpen && (
-                            <div className="px-4 pb-3 space-y-2 bg-muted/20">
-                              {el.features.map((f) => {
-                                const isThis = editing?.featureId === f.id && editing?.deckId === deck.id;
-
-                                if (isThis && editing) {
-                                  return (
-                                    <div key={f.id} className="bg-white rounded-lg p-3 border border-primary/30 space-y-2">
-                                      <div>
-                                        <label className="section-label block mb-1">Feature</label>
-                                        <textarea
-                                          autoFocus
-                                          className="w-full border border-border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
-                                          rows={3}
-                                          value={editing.text}
-                                          onChange={(e) => setEditing({ ...editing, text: e.target.value })}
-                                        />
-                                      </div>
-                                      <div>
-                                        <label className="section-label block mb-1">Effect (optional)</label>
-                                        <input
-                                          className="w-full border border-border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
-                                          value={editing.effect}
-                                          onChange={(e) => setEditing({ ...editing, effect: e.target.value })}
-                                          placeholder="Why does this technique matter?"
-                                        />
-                                      </div>
-                                      <div>
-                                        <label className="section-label block mb-1">Wider Listening (optional)</label>
-                                        <input
-                                          className="w-full border border-border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
-                                          value={editing.widerListening}
-                                          onChange={(e) => setEditing({ ...editing, widerListening: e.target.value })}
-                                          placeholder="e.g. Handel Water Music — similar use of terraced dynamics"
-                                        />
-                                      </div>
-                                      <div className="flex gap-2">
-                                        <button onClick={saveEdit} className="btn-primary text-xs flex items-center gap-1">
-                                          <Check className="w-3 h-3" /> Save
-                                        </button>
-                                        <button onClick={cancelEdit} className="btn-secondary text-xs flex items-center gap-1">
-                                          <X className="w-3 h-3" /> Cancel
-                                        </button>
-                                      </div>
-                                    </div>
-                                  );
-                                }
-
-                                return (
-                                  <div
-                                    key={f.id}
-                                    className="bg-white rounded-lg p-3 group flex gap-3 items-start border border-transparent hover:border-border transition-colors"
-                                  >
-                                    <div className="flex-1 min-w-0">
-                                      <p className="text-sm text-foreground leading-snug">{f.text}</p>
-                                      {f.effect && (
-                                        <p className="text-xs mt-1 italic text-muted-foreground">→ {f.effect}</p>
-                                      )}
-                                      {f.widerListening && (
-                                        <p className="text-xs mt-1 text-muted-foreground border-l-2 border-muted pl-2">
-                                          <span className="font-semibold">WL: </span>{f.widerListening}
-                                        </p>
-                                      )}
-                                    </div>
-                                    <div className="flex gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-                                      <button
-                                        onClick={() => startEdit(deck.id, el.letter, f.id, f.text, f.effect, f.widerListening)}
-                                        className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-                                        title="Edit"
-                                      >
-                                        <PenLine className="w-3.5 h-3.5" />
-                                      </button>
-                                      <button
-                                        onClick={() => { if (confirm("Delete this feature?")) deleteFeature(deck.id, el.letter, f.id); }}
-                                        className="p-1.5 rounded hover:bg-red-50 text-muted-foreground hover:text-destructive transition-colors"
-                                        title="Delete"
-                                      >
-                                        <Trash2 className="w-3.5 h-3.5" />
-                                      </button>
-                                    </div>
-                                  </div>
-                                );
-                              })}
-
-                              <button
-                                onClick={() => addFeature(deck.id, el.letter)}
-                                className="w-full flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-border text-sm text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
-                              >
-                                <Plus className="w-4 h-4" /> Add feature
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })
+                    <SWElementAccordion
+                      deck={deck}
+                      openElement={openElement}
+                      editing={editing}
+                      onToggleElement={(key) => { setOpenElement(openElement === key ? null : key); setEditing(null); }}
+                      onStartEdit={startEdit}
+                      onSaveEdit={saveEdit}
+                      onCancelEdit={cancelEdit}
+                      onAdd={(letter) => addFeature(deck.id, letter)}
+                      onDelete={(letter, fId) => {
+                        if (confirm("Delete this feature?")) deleteFeature(deck.id, letter, fId);
+                      }}
+                      setEditing={setEditing}
+                    />
                   )}
                 </div>
               )}
             </div>
           );
         })}
+
+        {/* Add Piece (WL only) */}
+        {section === "Wider Listening" && selectedComposer && (
+          <>
+            {addState && addState.pieceName !== undefined ? (
+              <div className="card-panel p-4 space-y-3 border-primary/30">
+                <p className="text-sm font-semibold">New piece</p>
+                <input
+                  autoFocus
+                  className="w-full border border-border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  placeholder="e.g. The Planets — Mars"
+                  value={addState.input}
+                  onChange={(e) => setAddState({ ...addState, input: e.target.value })}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && addState.input.trim()) {
+                      addPiece(selectedComposer, selectedCategory, addState.input);
+                      setAddState(null);
+                    }
+                    if (e.key === "Escape") setAddState(null);
+                  }}
+                />
+                <p className="text-xs text-muted-foreground">After saving, expand the piece to add features.</p>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => { if (addState.input.trim()) { addPiece(selectedComposer, selectedCategory, addState.input); setAddState(null); } }}
+                    className="btn-primary text-xs flex items-center gap-1"
+                  >
+                    <Check className="w-3 h-3" /> Save
+                  </button>
+                  <button onClick={() => setAddState(null)} className="btn-secondary text-xs flex items-center gap-1">
+                    <X className="w-3 h-3" /> Cancel
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                onClick={() => setAddState({ pieceName: "", input: "" })}
+                className="w-full flex items-center gap-2 px-4 py-3 rounded-lg border border-dashed border-border text-sm text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+              >
+                <Plus className="w-4 h-4" /> Add Piece
+              </button>
+            )}
+          </>
+        )}
       </div>
     </div>
+  );
+}
+
+// ── Sub-components ──────────────────────────────────────────────────────
+
+interface WLFeatureListProps {
+  deck: ReturnType<ReturnType<typeof useEditableData>["getAllDecks"]>[number];
+  editing: EditingState | null;
+  onStartEdit: (deckId: string, letter: string, fId: string, text: string, effect?: string, wl?: string) => void;
+  onSaveEdit: () => void;
+  onCancelEdit: () => void;
+  onAdd: () => void;
+  onDelete: (fId: string) => void;
+  setEditing: (e: EditingState | null) => void;
+}
+
+function WLFeatureList({ deck, editing, onStartEdit, onSaveEdit, onCancelEdit, onAdd, onDelete, setEditing }: WLFeatureListProps) {
+  return (
+    <div className="px-4 pb-4 pt-3 space-y-2">
+      {deck.elements[0]?.features.map((f) => {
+        const isThis = editing?.featureId === f.id && editing?.deckId === deck.id;
+        if (isThis && editing) {
+          return (
+            <div key={f.id} className="bg-white rounded-lg p-3 border border-primary/30 space-y-2">
+              <label className="section-label block mb-1">Feature</label>
+              <textarea
+                autoFocus
+                className="w-full border border-border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
+                rows={3}
+                value={editing.text}
+                onChange={(e) => setEditing({ ...editing, text: e.target.value })}
+              />
+              <div className="flex gap-2">
+                <button onClick={onSaveEdit} className="btn-primary text-xs flex items-center gap-1">
+                  <Check className="w-3 h-3" /> Save
+                </button>
+                <button onClick={onCancelEdit} className="btn-secondary text-xs flex items-center gap-1">
+                  <X className="w-3 h-3" /> Cancel
+                </button>
+              </div>
+            </div>
+          );
+        }
+        return (
+          <div key={f.id} className="bg-white rounded-lg p-3 group flex gap-3 items-start border border-transparent hover:border-border transition-colors">
+            <div className="flex-1 min-w-0">
+              <p className="text-sm text-foreground leading-snug">{f.text}</p>
+            </div>
+            <div className="flex gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+              <button onClick={() => onStartEdit(deck.id, deck.elements[0].letter, f.id, f.text)} className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors" title="Edit">
+                <PenLine className="w-3.5 h-3.5" />
+              </button>
+              <button onClick={() => onDelete(f.id)} className="p-1.5 rounded hover:bg-red-50 text-muted-foreground hover:text-destructive transition-colors" title="Delete">
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        );
+      })}
+      <button onClick={onAdd} className="w-full flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-border text-sm text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors">
+        <Plus className="w-4 h-4" /> Add feature
+      </button>
+    </div>
+  );
+}
+
+interface SWElementAccordionProps {
+  deck: ReturnType<ReturnType<typeof useEditableData>["getAllDecks"]>[number];
+  openElement: string | null;
+  editing: EditingState | null;
+  onToggleElement: (key: string) => void;
+  onStartEdit: (deckId: string, letter: string, fId: string, text: string, effect?: string, wl?: string) => void;
+  onSaveEdit: () => void;
+  onCancelEdit: () => void;
+  onAdd: (letter: string) => void;
+  onDelete: (letter: string, fId: string) => void;
+  setEditing: (e: EditingState | null) => void;
+}
+
+function SWElementAccordion({
+  deck, openElement, editing, onToggleElement,
+  onStartEdit, onSaveEdit, onCancelEdit, onAdd, onDelete, setEditing,
+}: SWElementAccordionProps) {
+  return (
+    <>
+      {deck.elements.map((el) => {
+        const elKey = `${deck.id}::${el.letter}`;
+        const isElOpen = openElement === elKey;
+        const isContext = el.letter === "C";
+
+        return (
+          <div key={el.letter} className="border-b border-border last:border-0">
+            <button
+              onClick={() => onToggleElement(elKey)}
+              className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-muted/30 transition-colors"
+            >
+              <span className="w-6 h-6 rounded text-[10px] font-bold flex items-center justify-center shrink-0 bg-muted text-muted-foreground">
+                {el.letter}
+              </span>
+              <span className="text-sm font-medium flex-1">{el.element}</span>
+              {isContext && (
+                <span className="flex items-center gap-1 text-[10px] text-muted-foreground mr-1">
+                  <Users className="w-3 h-3" /> Shared
+                </span>
+              )}
+              <span className="text-xs text-muted-foreground">{el.features.length} features</span>
+              {isElOpen ? <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" /> : <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />}
+            </button>
+
+            {isElOpen && (
+              <div className="px-4 pb-3 space-y-2 bg-muted/20">
+                {isContext && (
+                  <div className="flex items-start gap-2 text-xs text-muted-foreground bg-white rounded-lg px-3 py-2 border border-border mb-2">
+                    <Users className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                    <span>Context is shared across all <strong>{deck.composer}</strong> pieces. Editing here updates it everywhere.</span>
+                  </div>
+                )}
+                {el.features.map((f) => {
+                  const isThis = editing?.featureId === f.id && editing?.deckId === deck.id;
+
+                  if (isThis && editing) {
+                    return (
+                      <div key={f.id} className="bg-white rounded-lg p-3 border border-primary/30 space-y-2">
+                        <div>
+                          <label className="section-label block mb-1">Feature</label>
+                          <textarea
+                            autoFocus
+                            className="w-full border border-border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
+                            rows={3}
+                            value={editing.text}
+                            onChange={(e) => setEditing({ ...editing, text: e.target.value })}
+                          />
+                        </div>
+                        <div>
+                          <label className="section-label block mb-1">Effect (optional)</label>
+                          <input
+                            className="w-full border border-border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                            value={editing.effect}
+                            onChange={(e) => setEditing({ ...editing, effect: e.target.value })}
+                            placeholder="Why does this technique matter?"
+                          />
+                        </div>
+                        {!isContext && (
+                          <div>
+                            <label className="section-label block mb-1">Wider Listening (optional)</label>
+                            <input
+                              className="w-full border border-border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                              value={editing.widerListening}
+                              onChange={(e) => setEditing({ ...editing, widerListening: e.target.value })}
+                              placeholder="e.g. Handel Water Music — similar use of terraced dynamics"
+                            />
+                          </div>
+                        )}
+                        <div className="flex gap-2">
+                          <button onClick={onSaveEdit} className="btn-primary text-xs flex items-center gap-1">
+                            <Check className="w-3 h-3" /> Save
+                          </button>
+                          <button onClick={onCancelEdit} className="btn-secondary text-xs flex items-center gap-1">
+                            <X className="w-3 h-3" /> Cancel
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div key={f.id} className="bg-white rounded-lg p-3 group flex gap-3 items-start border border-transparent hover:border-border transition-colors">
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm text-foreground leading-snug">{f.text}</p>
+                        {f.effect && <p className="text-xs mt-1 italic text-muted-foreground">→ {f.effect}</p>}
+                        {f.widerListening && (
+                          <p className="text-xs mt-1 text-muted-foreground border-l-2 border-muted pl-2">
+                            <span className="font-semibold">WL: </span>{f.widerListening}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button
+                          onClick={() => onStartEdit(deck.id, el.letter, f.id, f.text, f.effect, f.widerListening)}
+                          className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                          title="Edit"
+                        >
+                          <PenLine className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          onClick={() => onDelete(el.letter, f.id)}
+                          className="p-1.5 rounded hover:bg-red-50 text-muted-foreground hover:text-destructive transition-colors"
+                          title="Delete"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+
+                <button
+                  onClick={() => onAdd(el.letter)}
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-border text-sm text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+                >
+                  <Plus className="w-4 h-4" /> Add feature
+                </button>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </>
   );
 }
