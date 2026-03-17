@@ -4,6 +4,7 @@ export interface Feature {
   id: string;
   text: string;
   effect?: string;
+  widerListening?: string;
 }
 
 export interface ElementData {

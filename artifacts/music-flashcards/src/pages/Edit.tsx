@@ -19,6 +19,7 @@ interface EditingState {
   featureId: string;
   text: string;
   effect: string;
+  widerListening: string;
 }
 
 export default function Edit() {
@@ -31,13 +32,13 @@ export default function Edit() {
   const [openElement, setOpenElement] = useState<string | null>(null);
   const [editing, setEditing] = useState<EditingState | null>(null);
 
-  const startEdit = (deckId: string, elementLetter: string, featureId: string, text: string, effect?: string) => {
-    setEditing({ deckId, elementLetter, featureId, text, effect: effect ?? "" });
+  const startEdit = (deckId: string, elementLetter: string, featureId: string, text: string, effect?: string, widerListening?: string) => {
+    setEditing({ deckId, elementLetter, featureId, text, effect: effect ?? "", widerListening: widerListening ?? "" });
   };
 
   const saveEdit = () => {
     if (!editing) return;
-    updateFeatureText(editing.deckId, editing.elementLetter, editing.featureId, editing.text, editing.effect || undefined);
+    updateFeatureText(editing.deckId, editing.elementLetter, editing.featureId, editing.text, editing.effect || undefined, editing.widerListening || undefined);
     setEditing(null);
   };
 
@@ -282,6 +283,15 @@ export default function Edit() {
                                           placeholder="Why does this technique matter?"
                                         />
                                       </div>
+                                      <div>
+                                        <label className="section-label block mb-1">Wider Listening (optional)</label>
+                                        <input
+                                          className="w-full border border-border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                                          value={editing.widerListening}
+                                          onChange={(e) => setEditing({ ...editing, widerListening: e.target.value })}
+                                          placeholder="e.g. Handel Water Music — similar use of terraced dynamics"
+                                        />
+                                      </div>
                                       <div className="flex gap-2">
                                         <button onClick={saveEdit} className="btn-primary text-xs flex items-center gap-1">
                                           <Check className="w-3 h-3" /> Save
@@ -304,10 +314,15 @@ export default function Edit() {
                                       {f.effect && (
                                         <p className="text-xs mt-1 italic text-muted-foreground">→ {f.effect}</p>
                                       )}
+                                      {f.widerListening && (
+                                        <p className="text-xs mt-1 text-muted-foreground border-l-2 border-muted pl-2">
+                                          <span className="font-semibold">WL: </span>{f.widerListening}
+                                        </p>
+                                      )}
                                     </div>
                                     <div className="flex gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
                                       <button
-                                        onClick={() => startEdit(deck.id, el.letter, f.id, f.text, f.effect)}
+                                        onClick={() => startEdit(deck.id, el.letter, f.id, f.text, f.effect, f.widerListening)}
                                         className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
                                         title="Edit"
                                       >

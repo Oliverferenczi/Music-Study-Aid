@@ -142,6 +142,11 @@ export default function Study() {
                         → {f.effect}
                       </p>
                     )}
+                    {f.widerListening && (
+                      <p className="text-xs text-muted-foreground mt-1.5 border-l-2 border-muted pl-2">
+                        <span className="font-semibold not-italic">Wider Listening: </span>{f.widerListening}
+                      </p>
+                    )}
                   </div>
                 </li>
               ))}
@@ -222,6 +227,11 @@ export default function Study() {
                       {f.effect && (
                         <p className="text-xs mt-0.5 pl-3 text-muted-foreground">
                           → {f.effect}
+                        </p>
+                      )}
+                      {f.widerListening && (
+                        <p className="text-xs mt-1 pl-3 text-muted-foreground border-l-2 border-muted ml-3">
+                          <span className="font-semibold">Wider Listening: </span>{f.widerListening}
                         </p>
                       )}
                     </div>

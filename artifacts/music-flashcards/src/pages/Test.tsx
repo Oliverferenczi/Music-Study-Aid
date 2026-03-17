@@ -32,7 +32,12 @@ function TestByDeck({ deckId }: { deckId: string }) {
   const modelAnswer = isWL
     ? (selectedEl?.features.map((f) => f.text).join("; ") ?? "")
     : (selectedEl
-      ? selectedEl.features.slice(0, numFeatures).map((f) => f.text + (f.effect ? ` (${f.effect})` : "")).join("; ")
+      ? selectedEl.features.slice(0, numFeatures).map((f) => {
+          let s = f.text;
+          if (f.effect) s += ` (${f.effect})`;
+          if (f.widerListening) s += ` [Wider Listening: ${f.widerListening}]`;
+          return s;
+        }).join("; ")
       : "");
 
   const question = isWL
@@ -217,6 +222,11 @@ function TestByDeck({ deckId }: { deckId: string }) {
                   <li key={f.id} className="text-sm text-foreground">
                     <span className="font-semibold">{i + 1}. </span>{f.text}
                     {f.effect && <span className="text-xs text-muted-foreground block ml-4 mt-0.5">→ {f.effect}</span>}
+                    {f.widerListening && (
+                      <span className="text-xs text-muted-foreground block ml-4 mt-0.5 border-l-2 border-muted pl-2">
+                        <span className="font-semibold">Wider Listening: </span>{f.widerListening}
+                      </span>
+                    )}
                   </li>
                 ))}
               </ol>

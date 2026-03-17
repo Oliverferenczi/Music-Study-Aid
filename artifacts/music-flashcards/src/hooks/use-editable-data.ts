@@ -37,7 +37,8 @@ export function useEditableData() {
     elementLetter: string,
     featureId: string,
     text: string,
-    effect?: string
+    effect?: string,
+    widerListening?: string
   ) => {
     const base = getDeck(deckId);
     if (!base) return;
@@ -49,7 +50,7 @@ export function useEditableData() {
         return {
           ...el,
           features: el.features.map((f) =>
-            f.id === featureId ? { ...f, text, effect } : f
+            f.id === featureId ? { ...f, text, effect, widerListening: widerListening || undefined } : f
           ),
         };
       }),
