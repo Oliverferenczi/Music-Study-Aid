@@ -78,6 +78,7 @@ function TestByDeck({ deckId }: { deckId: string }) {
   const [answer, setAnswer] = useState("");
   const [useAI, setUseAI] = useState(false);
   const [selfRating, setSelfRating] = useState<CardRating | null>(null);
+  const [cardIndex, setCardIndex] = useState(0);
 
   if (!deck) return <div className="text-center py-20 text-muted-foreground">Deck not found.</div>;
 
@@ -116,6 +117,7 @@ function TestByDeck({ deckId }: { deckId: string }) {
   const handleSelfRate = (rating: CardRating) => {
     setSelfRating(rating);
     rateCard(deck.id, `${selectedEl?.letter || "WL"}`, rating);
+    setCardIndex(1);
   };
 
   const restart = () => {
@@ -123,6 +125,7 @@ function TestByDeck({ deckId }: { deckId: string }) {
     setAnswer("");
     evaluateMutation.reset();
     setSelfRating(null);
+    setCardIndex(0);
   };
 
   if (step === "setup" && !isWL) {
@@ -171,10 +174,13 @@ function TestByDeck({ deckId }: { deckId: string }) {
   if (step === "question") {
     return (
       <div className="space-y-5 max-w-xl mx-auto">
-        <button onClick={() => isWL ? setLocation(-1 as any) : setStep("setup")}
-          className="text-sm text-primary font-medium hover:underline flex items-center gap-1">
-          <ChevronLeft className="w-3.5 h-3.5" /> Back
-        </button>
+        <div className="flex items-center justify-between">
+          <button onClick={() => isWL ? setLocation(-1 as any) : setStep("setup")}
+            className="text-sm text-primary font-medium hover:underline flex items-center gap-1">
+            <ChevronLeft className="w-3.5 h-3.5" /> Back
+          </button>
+          <span className="text-sm text-muted-foreground">Card 1 of 1</span>
+        </div>
         <div>
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold mb-3 bg-muted text-muted-foreground">
             {isWL ? "Wider Listening" : `${selectedEl?.letter} · ${selectedEl?.element}`}
@@ -202,9 +208,12 @@ function TestByDeck({ deckId }: { deckId: string }) {
 
   return (
     <div className="space-y-5 max-w-xl mx-auto">
-      <button onClick={restart} className="text-sm text-primary font-medium hover:underline flex items-center gap-1">
-        <ChevronLeft className="w-3.5 h-3.5" /> Try another
-      </button>
+      <div className="flex items-center justify-between">
+        <button onClick={restart} className="text-sm text-primary font-medium hover:underline flex items-center gap-1">
+          <ChevronLeft className="w-3.5 h-3.5" /> Try another
+        </button>
+        <span className="text-sm text-muted-foreground">Card 1 of 1</span>
+      </div>
       {useAI ? (
         isPending ? (
           <MarkingLoader timedOut={timedOut} onRetry={restart} />
@@ -238,7 +247,7 @@ function TestByDeck({ deckId }: { deckId: string }) {
 interface SessionConfig {
   section: "Set Work" | "Wider Listening";
   deckIds: string[];
-  elementLetter: string;
+  selectedElements: string[];
   numFeatures: number;
 }
 
@@ -259,10 +268,13 @@ function MultiDeckSession({ config, onFinish }: { config: SessionConfig; onFinis
   const [useAI, setUseAI] = useState(false);
   const [results, setResults] = useState<SessionResult[]>([]);
 
-  const deckId = config.deckIds[idx];
-  const deck = getDeck(deckId);
-  const total = config.deckIds.length;
   const isWL = config.section === "Wider Listening";
+  const total = config.deckIds.length * config.selectedElements.length;
+  const elementIndex = idx % config.selectedElements.length;
+  const deckIndex = Math.floor(idx / config.selectedElements.length);
+  const deckId = config.deckIds[deckIndex];
+  const currentElementLetter = config.selectedElements[elementIndex];
+  const deck = getDeck(deckId);
 
   if (!deck) {
     return (
@@ -275,7 +287,7 @@ function MultiDeckSession({ config, onFinish }: { config: SessionConfig; onFinis
   }
 
   const pieceTitle = deck.title.replace(`${deck.composer} – `, "");
-  const selectedEl = isWL ? deck.elements[0] : deck.elements.find((e) => e.letter === config.elementLetter);
+  const selectedEl = isWL ? deck.elements[0] : deck.elements.find((e) => e.letter === currentElementLetter);
 
   const modelAnswer = isWL
     ? (selectedEl?.features.map((f) => f.text).join("; ") ?? "")
@@ -303,7 +315,7 @@ function MultiDeckSession({ config, onFinish }: { config: SessionConfig; onFinis
   };
 
   const handleSelfRate = (rating: CardRating) => {
-    rateCard(deck.id, config.elementLetter, rating);
+    rateCard(deck.id, currentElementLetter, rating);
     next();
   };
 
@@ -337,7 +349,7 @@ function MultiDeckSession({ config, onFinish }: { config: SessionConfig; onFinis
         <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
           <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${((idx) / total) * 100}%` }} />
         </div>
-        <span className="text-xs text-muted-foreground tabular-nums shrink-0">{idx + 1} / {total}</span>
+        <span className="text-xs text-muted-foreground tabular-nums shrink-0">Card {idx + 1} / {total}</span>
       </div>
 
       {step === "question" ? (
@@ -618,7 +630,7 @@ export default function Test() {
           <button
             onClick={() => {
               if (section === "Wider Listening") {
-                setSessionConfig({ section: "Wider Listening", deckIds: selectedDeckIds, elementLetter: "WL", numFeatures: 3 });
+                setSessionConfig({ section: "Wider Listening", deckIds: selectedDeckIds, selectedElements: ["WL"], numFeatures: 3 });
                 setFlowStep("session");
               } else {
                 setFlowStep("element");
@@ -638,6 +650,14 @@ export default function Test() {
   if (flowStep === "element") {
     const firstDeck = getAllDecks().find((d) => d.id === selectedDeckIds[0]);
     const elements = firstDeck?.elements ?? [];
+    const [selectedElements, setSelectedElements] = useState<string[]>([]);
+    
+    const toggleElement = (letter: string) => {
+      setSelectedElements((arr) =>
+        arr.includes(letter) ? arr.filter((x) => x !== letter) : [...arr, letter]
+      );
+    };
+
     return (
       <div className="space-y-6 max-w-xl mx-auto">
         <button onClick={() => setFlowStep("pieces")} className="text-sm text-primary font-medium hover:underline flex items-center gap-1">
@@ -651,16 +671,31 @@ export default function Test() {
         </header>
         <div className="space-y-4">
           <div>
-            <p className="section-label mb-2">Choose an element</p>
-            <div className="grid grid-cols-2 gap-2">
+            <p className="section-label mb-2">Choose elements to test</p>
+            <div className="space-y-2">
               {elements.map((el) => (
-                <button key={el.letter} onClick={() => setElementLetter(el.letter)}
-                  className={cn("flex items-center gap-2.5 p-3 rounded-lg border text-left transition-all",
-                    elementLetter === el.letter ? "border-primary ring-1 ring-primary" : "border-border hover:border-primary/40")}>
-                  <span className="w-6 h-6 rounded text-[10px] font-bold flex items-center justify-center shrink-0 bg-muted text-muted-foreground">{el.letter}</span>
-                  <span className="text-sm font-medium">{el.element}</span>
-                </button>
+                <label key={el.letter} className={cn("flex items-center gap-3 p-4 card-panel cursor-pointer hover:bg-muted/30 transition-colors", selectedElements.includes(el.letter) && "ring-1 ring-primary")}>
+                  <input type="checkbox" checked={selectedElements.includes(el.letter)} onChange={() => toggleElement(el.letter)} className="w-4 h-4 rounded accent-primary" />
+                  <div className="flex-1">
+                    <p className="font-semibold text-sm">{el.letter}</p>
+                    <p className="text-xs text-muted-foreground">{el.element}</p>
+                  </div>
+                </label>
               ))}
+            </div>
+            <div className="flex items-center gap-2 mt-3">
+              <button
+                onClick={() => setSelectedElements(elements.map((e) => e.letter))}
+                className="btn-secondary text-xs"
+              >
+                Select all
+              </button>
+              <button
+                onClick={() => setSelectedElements([])}
+                className="btn-secondary text-xs"
+              >
+                Deselect all
+              </button>
             </div>
           </div>
           <div>
@@ -678,10 +713,10 @@ export default function Test() {
         </div>
         <button
           onClick={() => {
-            setSessionConfig({ section: "Set Work", deckIds: selectedDeckIds, elementLetter, numFeatures });
+            setSessionConfig({ section: "Set Work", deckIds: selectedDeckIds, selectedElements, numFeatures });
             setFlowStep("session");
           }}
-          disabled={!elementLetter}
+          disabled={selectedElements.length === 0}
           className="w-full btn-primary disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
           <FlaskConical className="w-4 h-4" /> Start Test
