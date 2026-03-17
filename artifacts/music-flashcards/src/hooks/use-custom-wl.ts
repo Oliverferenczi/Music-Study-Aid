@@ -89,16 +89,21 @@ export function useCustomWL() {
   }, []);
 
   useEffect(() => {
-    if (authLoading || !isAuthenticated) return;
+    if (authLoading) return;
+
+    if (!isAuthenticated) {
+      // Logged out — clear so next user starts clean
+      writeCustomWLStorage({ composers: [], pieces: [] });
+      setStored({ composers: [], pieces: [] });
+      return;
+    }
+
+    // Logged in — Supabase is source of truth
     fetchSupabaseCustomWL().then((server) => {
-      if (!server) return;
-      const local = readCustomWLStorage();
-      const merged: CustomWLStorage = {
-        composers: mergeById(local.composers, server.composers),
-        pieces: mergeById(local.pieces, server.pieces),
-      };
-      writeCustomWLStorage(merged);
-      setStored(merged);
+      if (server) {
+        writeCustomWLStorage(server);
+        setStored(server);
+      }
     });
   }, [isAuthenticated, authLoading]);
 

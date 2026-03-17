@@ -100,13 +100,21 @@ export function useComposerContext() {
   }, []);
 
   useEffect(() => {
-    if (authLoading || !isAuthenticated) return;
+    if (authLoading) return;
+
+    if (!isAuthenticated) {
+      // Logged out — clear so next user starts clean
+      writeComposerContextStorage({});
+      setStored({});
+      return;
+    }
+
+    // Logged in — Supabase is source of truth
     fetchSupabaseComposerCtx().then((server) => {
-      if (!server || Object.keys(server).length === 0) return;
-      const local = readComposerContextStorage();
-      const merged = { ...server, ...local };
-      writeComposerContextStorage(merged);
-      setStored(merged);
+      if (server && Object.keys(server).length > 0) {
+        writeComposerContextStorage(server);
+        setStored(server);
+      }
     });
   }, [isAuthenticated, authLoading]);
 

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useAppAuth } from "@/contexts/AuthContext";
 import { flashcardData, type Deck, type Feature } from "@/data/flashcardData";
 import {
   readCustomWLStorage,
@@ -45,6 +46,7 @@ function saveCustomDeck(deck: Deck) {
 }
 
 export function useEditableData() {
+  const { isAuthenticated, isLoading: authLoading } = useAppAuth();
   const [edits, setEdits] = useState<DeckEdits>({});
   const [_customDecks, setCustomDecks] = useState<Deck[]>(
     () => readCustomWLStorage().pieces,
@@ -59,6 +61,37 @@ export function useEditableData() {
       if (stored) setEdits(JSON.parse(stored));
     } catch {}
   }, []);
+
+  // Sync with Supabase on auth state change
+  useEffect(() => {
+    if (authLoading) return;
+
+    if (!isAuthenticated) {
+      // Logged out — clear so next user starts clean
+      setEdits({});
+      try { localStorage.removeItem(EDITS_KEY); } catch {}
+      return;
+    }
+
+    // Logged in — fetch from Supabase (source of truth)
+    (async () => {
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return;
+        const { data, error } = await supabase
+          .from("edits")
+          .select("content")
+          .eq("user_id", user.id)
+          .eq("edit_key", "deck-edits")
+          .maybeSingle();
+        if (!error && data?.content) {
+          const loaded: DeckEdits = JSON.parse(data.content);
+          setEdits(loaded);
+          try { localStorage.setItem(EDITS_KEY, JSON.stringify(loaded)); } catch {}
+        }
+      } catch {}
+    })();
+  }, [isAuthenticated, authLoading]);
 
   useEffect(() => {
     const handler = () => setCustomDecks(readCustomWLStorage().pieces);

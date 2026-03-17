@@ -101,25 +101,6 @@ async function saveSupabaseProgress(
   } catch {}
 }
 
-function mergeProgress(
-  local: Record<string, DeckProgress>,
-  server: Record<string, DeckProgress>,
-): Record<string, DeckProgress> {
-  const merged: Record<string, DeckProgress> = { ...server };
-  for (const deckId of Object.keys(local)) {
-    const localDeck = local[deckId];
-    const serverDeck = server[deckId];
-    if (!serverDeck) {
-      merged[deckId] = localDeck;
-    } else {
-      const localTime = new Date(localDeck.lastStudied).getTime();
-      const serverTime = new Date(serverDeck.lastStudied).getTime();
-      merged[deckId] = localTime > serverTime ? localDeck : serverDeck;
-    }
-  }
-  return merged;
-}
-
 export function useStudyState() {
   const { isAuthenticated, isLoading: authLoading } = useAppAuth();
   const [progress, setProgress] = useState<Record<string, DeckProgress>>({});
@@ -130,36 +111,29 @@ export function useStudyState() {
   useEffect(() => {
     if (authLoading) return;
 
-    let localRaw: string | null = null;
-    try {
-      localRaw = localStorage.getItem(STORAGE_KEY);
-    } catch {}
-    const local: Record<string, DeckProgress> = localRaw
-      ? JSON.parse(localRaw)
-      : {};
-
     if (isAuthenticated) {
       supabase.auth.getUser().then(({ data: { user } }) => {
         if (user) userIdRef.current = user.id;
       });
       fetchSupabaseProgress().then((server) => {
-        if (server && Object.keys(server).length > 0) {
-          const merged = mergeProgress(local, server);
-          setProgress(merged);
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-          } catch {}
+        if (server !== null) {
+          // Supabase is the source of truth for authenticated users
+          setProgress(server);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(server)); } catch {}
         } else {
-          setProgress(local);
-          if (Object.keys(local).length > 0) {
-            saveSupabaseProgress(local);
-          }
+          // Supabase unavailable — fall back to local cache
+          try {
+            const localRaw = localStorage.getItem(STORAGE_KEY);
+            if (localRaw) setProgress(JSON.parse(localRaw));
+          } catch {}
         }
         setSynced(true);
       });
     } else {
+      // Logged out — clear so next user starts clean
       userIdRef.current = null;
-      setProgress(local);
+      setProgress({});
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
       setSynced(true);
     }
   }, [isAuthenticated, authLoading]);
