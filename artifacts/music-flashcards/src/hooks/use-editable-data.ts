@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { flashcardData, type Deck } from "@/data/flashcardData";
+import { readCustomWLStorage, writeCustomWLStorage, CUSTOM_WL_EVENT } from "./use-custom-wl";
 
 const EDITS_KEY = "music-flashcards-edits";
 
@@ -7,8 +8,24 @@ type DeckEdits = {
   [deckId: string]: Deck;
 };
 
+function isCustomId(id: string) {
+  return id.startsWith("custom-wl-");
+}
+
+function saveCustomDeck(deck: Deck) {
+  const current = readCustomWLStorage();
+  const updated = {
+    ...current,
+    pieces: current.pieces.map((p) => (p.id === deck.id ? deck : p)),
+  };
+  writeCustomWLStorage(updated);
+}
+
 export function useEditableData() {
   const [edits, setEdits] = useState<DeckEdits>({});
+  const [customDecks, setCustomDecks] = useState<Deck[]>(
+    () => readCustomWLStorage().pieces
+  );
 
   useEffect(() => {
     try {
@@ -17,19 +34,31 @@ export function useEditableData() {
     } catch {}
   }, []);
 
+  useEffect(() => {
+    const handler = () => setCustomDecks(readCustomWLStorage().pieces);
+    window.addEventListener(CUSTOM_WL_EVENT, handler);
+    return () => window.removeEventListener(CUSTOM_WL_EVENT, handler);
+  }, []);
+
   const saveEdits = (newEdits: DeckEdits) => {
     setEdits(newEdits);
     localStorage.setItem(EDITS_KEY, JSON.stringify(newEdits));
   };
 
-  // Returns a deck with user edits applied, or the original
   const getDeck = (id: string): Deck | undefined => {
+    if (isCustomId(id)) {
+      return readCustomWLStorage().pieces.find((p) => p.id === id);
+    }
     if (edits[id]) return edits[id];
     return flashcardData.find((d) => d.id === id);
   };
 
   const getAllDecks = (): Deck[] => {
-    return flashcardData.map((d) => edits[d.id] ?? d);
+    const custom = readCustomWLStorage().pieces;
+    return [
+      ...flashcardData.map((d) => edits[d.id] ?? d),
+      ...custom.filter((d) => !flashcardData.some((b) => b.id === d.id)),
+    ];
   };
 
   const updateFeatureText = (
@@ -50,13 +79,20 @@ export function useEditableData() {
         return {
           ...el,
           features: el.features.map((f) =>
-            f.id === featureId ? { ...f, text, effect, widerListening: widerListening || undefined } : f
+            f.id === featureId
+              ? { ...f, text, effect, widerListening: widerListening || undefined }
+              : f
           ),
         };
       }),
     };
 
-    saveEdits({ ...edits, [deckId]: updated });
+    if (isCustomId(deckId)) {
+      saveCustomDeck(updated);
+      setCustomDecks(readCustomWLStorage().pieces);
+    } else {
+      saveEdits({ ...edits, [deckId]: updated });
+    }
   };
 
   const addFeature = (deckId: string, elementLetter: string) => {
@@ -75,7 +111,12 @@ export function useEditableData() {
       }),
     };
 
-    saveEdits({ ...edits, [deckId]: updated });
+    if (isCustomId(deckId)) {
+      saveCustomDeck(updated);
+      setCustomDecks(readCustomWLStorage().pieces);
+    } else {
+      saveEdits({ ...edits, [deckId]: updated });
+    }
   };
 
   const deleteFeature = (deckId: string, elementLetter: string, featureId: string) => {
@@ -93,10 +134,16 @@ export function useEditableData() {
       }),
     };
 
-    saveEdits({ ...edits, [deckId]: updated });
+    if (isCustomId(deckId)) {
+      saveCustomDeck(updated);
+      setCustomDecks(readCustomWLStorage().pieces);
+    } else {
+      saveEdits({ ...edits, [deckId]: updated });
+    }
   };
 
   const resetDeck = (deckId: string) => {
+    if (isCustomId(deckId)) return;
     const newEdits = { ...edits };
     delete newEdits[deckId];
     saveEdits(newEdits);

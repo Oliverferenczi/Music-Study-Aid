@@ -158,15 +158,17 @@ export default function Edit() {
                   <p className="text-xs text-muted-foreground">{deck.composer}</p>
                   <p className="font-semibold text-sm text-foreground">{shortTitle}</p>
                 </div>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (confirm(`Reset "${shortTitle}" to original data?`)) resetDeck(deck.id);
-                  }}
-                  className="text-xs text-muted-foreground hover:text-destructive flex items-center gap-1 transition-colors px-2 py-1 rounded hover:bg-red-50"
-                >
-                  <RotateCcw className="w-3 h-3" /> Reset
-                </button>
+                {!deck.id.startsWith("custom-wl-") && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (confirm(`Reset "${shortTitle}" to original data?`)) resetDeck(deck.id);
+                    }}
+                    className="text-xs text-muted-foreground hover:text-destructive flex items-center gap-1 transition-colors px-2 py-1 rounded hover:bg-red-50"
+                  >
+                    <RotateCcw className="w-3 h-3" /> Reset
+                  </button>
+                )}
               </button>
 
               {/* Elements / features */}
