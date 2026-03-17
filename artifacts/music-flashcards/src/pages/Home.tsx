@@ -4,10 +4,9 @@ import { flashcardData } from "@/data/flashcardData";
 import { useStudyState } from "@/hooks/use-study-state";
 import { BookOpen, FlaskConical, BarChart2, Clock, Flame, Target, ChevronRight, Headphones } from "lucide-react";
 
-function getTimeLeft() {
-  const exam = new Date("2026-06-08T09:00:00");
+function getTimeLeftFor(target: Date) {
   const now = new Date();
-  const diff = exam.getTime() - now.getTime();
+  const diff = target.getTime() - now.getTime();
   if (diff <= 0) return { days: 0, hours: 0, minutes: 0, seconds: 0, total: 0 };
   return {
     days: Math.floor(diff / (1000 * 60 * 60 * 24)),
@@ -18,23 +17,30 @@ function getTimeLeft() {
   };
 }
 
+const EXAM_DATE = new Date("2026-06-08T09:00:00");
+const COMP_DATE = new Date("2026-05-07T09:00:00");
+
 function CountdownBlock({ value, label }: { value: number; label: string }) {
   return (
     <div className="flex flex-col items-center">
-      <span className="text-3xl md:text-4xl font-display font-bold text-foreground tabular-nums">
+      <span className="text-2xl md:text-3xl font-display font-bold text-foreground tabular-nums">
         {String(value).padStart(2, "0")}
       </span>
-      <span className="text-[10px] text-muted-foreground uppercase tracking-widest mt-1">{label}</span>
+      <span className="text-[9px] text-muted-foreground uppercase tracking-widest mt-1">{label}</span>
     </div>
   );
 }
 
 export default function Home() {
-  const [timeLeft, setTimeLeft] = useState(getTimeLeft());
+  const [timeLeft, setTimeLeft] = useState(getTimeLeftFor(EXAM_DATE));
+  const [compLeft, setCompLeft] = useState(getTimeLeftFor(COMP_DATE));
   const { getDeckStats, getDeckCompleteness } = useStudyState();
 
   useEffect(() => {
-    const id = setInterval(() => setTimeLeft(getTimeLeft()), 1000);
+    const id = setInterval(() => {
+      setTimeLeft(getTimeLeftFor(EXAM_DATE));
+      setCompLeft(getTimeLeftFor(COMP_DATE));
+    }, 1000);
     return () => clearInterval(id);
   }, []);
 
@@ -93,29 +99,54 @@ export default function Home() {
         <p className="text-muted-foreground mt-1">A-Level Music — time to revise.</p>
       </header>
 
-      {/* Exam Countdown */}
-      <div className="card-panel p-6">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <p className="section-label">Exam Countdown</p>
-            <p className="text-sm text-foreground font-medium mt-0.5">Edexcel Music — Monday 8 June 2026</p>
+      {/* Countdowns */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {/* Composition / Performance / Remix deadline */}
+        <div className="card-panel p-5">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <p className="section-label">Coursework Deadline</p>
+              <p className="text-sm text-foreground font-medium mt-0.5">Composition · Performance · Remix</p>
+              <p className="text-xs text-muted-foreground mt-0.5">Thursday 7 May 2026</p>
+            </div>
+            <div className={`text-xs font-semibold px-2.5 py-1 rounded-full bg-muted ${compLeft.days < 14 ? "text-destructive" : compLeft.days < 30 ? "text-warning" : "text-amber-600"}`}>
+              {compLeft.days < 14 ? "Urgent" : compLeft.days < 30 ? "Soon" : "Coming up"}
+            </div>
           </div>
-          <div className={`text-xs font-semibold px-3 py-1.5 rounded-full bg-muted ${urgencyColor}`}>
-            {urgencyDays < 14 ? "Urgent" : urgencyDays < 30 ? "Soon" : "On track"}
+          <div className="flex items-center gap-4 py-1">
+            <CountdownBlock value={compLeft.days} label="days" />
+            <span className="text-xl text-muted-foreground font-light">:</span>
+            <CountdownBlock value={compLeft.hours} label="hrs" />
+            <span className="text-xl text-muted-foreground font-light">:</span>
+            <CountdownBlock value={compLeft.minutes} label="mins" />
+            <span className="text-xl text-muted-foreground font-light">:</span>
+            <CountdownBlock value={compLeft.seconds} label="secs" />
           </div>
         </div>
 
-        <div className="flex items-center gap-6 py-2">
-          <CountdownBlock value={timeLeft.days} label="days" />
-          <span className="text-2xl text-muted-foreground font-light">:</span>
-          <CountdownBlock value={timeLeft.hours} label="hours" />
-          <span className="text-2xl text-muted-foreground font-light">:</span>
-          <CountdownBlock value={timeLeft.minutes} label="mins" />
-          <span className="text-2xl text-muted-foreground font-light">:</span>
-          <CountdownBlock value={timeLeft.seconds} label="secs" />
+        {/* Written Exam */}
+        <div className="card-panel p-5">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <p className="section-label">Exam Countdown</p>
+              <p className="text-sm text-foreground font-medium mt-0.5">Edexcel Music Written Exam</p>
+              <p className="text-xs text-muted-foreground mt-0.5">Monday 8 June 2026</p>
+            </div>
+            <div className={`text-xs font-semibold px-2.5 py-1 rounded-full bg-muted ${urgencyColor}`}>
+              {urgencyDays < 14 ? "Urgent" : urgencyDays < 30 ? "Soon" : "On track"}
+            </div>
+          </div>
+          <div className="flex items-center gap-4 py-1">
+            <CountdownBlock value={timeLeft.days} label="days" />
+            <span className="text-xl text-muted-foreground font-light">:</span>
+            <CountdownBlock value={timeLeft.hours} label="hrs" />
+            <span className="text-xl text-muted-foreground font-light">:</span>
+            <CountdownBlock value={timeLeft.minutes} label="mins" />
+            <span className="text-xl text-muted-foreground font-light">:</span>
+            <CountdownBlock value={timeLeft.seconds} label="secs" />
+          </div>
+          <p className={`text-xs mt-3 font-medium ${urgencyColor}`}>{urgencyMsg}</p>
         </div>
-
-        <p className={`text-sm mt-3 font-medium ${urgencyColor}`}>{urgencyMsg}</p>
       </div>
 
       {/* Quick actions — 2×2 grid on mobile, 4 columns on larger screens */}
