@@ -415,6 +415,7 @@ export default function Test() {
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedComposers, setSelectedComposers] = useState<string[]>([]);
   const [selectedDeckIds, setSelectedDeckIds] = useState<string[]>([]);
+  const [selectedElements, setSelectedElements] = useState<string[]>([]);
   const [elementLetter, setElementLetter] = useState("");
   const [numFeatures, setNumFeatures] = useState(3);
   const [sessionConfig, setSessionConfig] = useState<SessionConfig | null>(null);
@@ -435,6 +436,7 @@ export default function Test() {
     setSelectedCategories([]);
     setSelectedComposers([]);
     setSelectedDeckIds([]);
+    setSelectedElements([]);
     setElementLetter("");
     setNumFeatures(3);
     setSessionConfig(null);
@@ -650,7 +652,6 @@ export default function Test() {
   if (flowStep === "element") {
     const firstDeck = getAllDecks().find((d) => d.id === selectedDeckIds[0]);
     const elements = firstDeck?.elements ?? [];
-    const [selectedElements, setSelectedElements] = useState<string[]>([]);
     
     const toggleElement = (letter: string) => {
       setSelectedElements((arr) =>
