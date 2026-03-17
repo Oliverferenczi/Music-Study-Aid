@@ -1,12 +1,17 @@
 import { useState, useEffect } from "react";
 import { flashcardData, type Deck, type Feature } from "@/data/flashcardData";
-import { readCustomWLStorage, writeCustomWLStorage, CUSTOM_WL_EVENT } from "./use-custom-wl";
+import {
+  readCustomWLStorage,
+  writeCustomWLStorage,
+  CUSTOM_WL_EVENT,
+} from "./use-custom-wl";
 import {
   getComposerContext,
   readComposerContextStorage,
   writeComposerContextStorage,
   COMPOSER_CTX_EVENT,
 } from "./use-composer-context";
+import { supabase } from "@/lib/supabase";
 
 const EDITS_KEY = "music-flashcards-edits";
 
@@ -25,7 +30,7 @@ function injectComposerContext(deck: Deck): Deck {
   return {
     ...deck,
     elements: deck.elements.map((el) =>
-      el.letter === "C" ? { ...el, features: sharedContext } : el
+      el.letter === "C" ? { ...el, features: sharedContext } : el,
     ),
   };
 }
@@ -42,10 +47,10 @@ function saveCustomDeck(deck: Deck) {
 export function useEditableData() {
   const [edits, setEdits] = useState<DeckEdits>({});
   const [_customDecks, setCustomDecks] = useState<Deck[]>(
-    () => readCustomWLStorage().pieces
+    () => readCustomWLStorage().pieces,
   );
-  const [_composerCtx, setComposerCtx] = useState(
-    () => readComposerContextStorage()
+  const [_composerCtx, setComposerCtx] = useState(() =>
+    readComposerContextStorage(),
   );
 
   useEffect(() => {
@@ -67,9 +72,24 @@ export function useEditableData() {
     return () => window.removeEventListener(COMPOSER_CTX_EVENT, handler);
   }, []);
 
-  const saveEdits = (newEdits: DeckEdits) => {
+  const saveEdits = async (newEdits: DeckEdits) => {
     setEdits(newEdits);
     localStorage.setItem(EDITS_KEY, JSON.stringify(newEdits));
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) return;
+      await supabase.from("edits").upsert(
+        {
+          user_id: user.id,
+          edit_key: "deck-edits",
+          content: JSON.stringify(newEdits),
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id,edit_key" },
+      );
+    } catch {}
   };
 
   const getDeck = (id: string): Deck | undefined => {
@@ -95,7 +115,7 @@ export function useEditableData() {
     featureId: string,
     text: string,
     effect?: string,
-    widerListening?: string
+    widerListening?: string,
   ) => {
     if (isCustomId(deckId)) {
       const base = readCustomWLStorage().pieces.find((p) => p.id === deckId);
@@ -105,7 +125,14 @@ export function useEditableData() {
         elements: base.elements.map((el) => ({
           ...el,
           features: el.features.map((f) =>
-            f.id === featureId ? { ...f, text, effect, widerListening: widerListening || undefined } : f
+            f.id === featureId
+              ? {
+                  ...f,
+                  text,
+                  effect,
+                  widerListening: widerListening || undefined,
+                }
+              : f,
           ),
         })),
       };
@@ -120,7 +147,9 @@ export function useEditableData() {
       const ctx = readComposerContextStorage();
       const existing = getComposerContext(deck.composer);
       const updated = existing.map((f) =>
-        f.id === featureId ? { ...f, text, effect, widerListening: widerListening || undefined } : f
+        f.id === featureId
+          ? { ...f, text, effect, widerListening: widerListening || undefined }
+          : f,
       );
       writeComposerContextStorage({ ...ctx, [deck.composer]: updated });
       setComposerCtx(readComposerContextStorage());
@@ -137,8 +166,13 @@ export function useEditableData() {
           ...el,
           features: el.features.map((f) =>
             f.id === featureId
-              ? { ...f, text, effect, widerListening: widerListening || undefined }
-              : f
+              ? {
+                  ...f,
+                  text,
+                  effect,
+                  widerListening: widerListening || undefined,
+                }
+              : f,
           ),
         };
       }),
@@ -158,7 +192,10 @@ export function useEditableData() {
           if (el.letter !== elementLetter) return el;
           return {
             ...el,
-            features: [...el.features, { id: newId, text: "New feature", effect: "" }],
+            features: [
+              ...el.features,
+              { id: newId, text: "New feature", effect: "" },
+            ],
           };
         }),
       };
@@ -172,8 +209,15 @@ export function useEditableData() {
       if (!deck) return;
       const ctx = readComposerContextStorage();
       const existing = getComposerContext(deck.composer);
-      const newFeature: Feature = { id: `ctx-${newId}`, text: "New context note", effect: "" };
-      writeComposerContextStorage({ ...ctx, [deck.composer]: [...existing, newFeature] });
+      const newFeature: Feature = {
+        id: `ctx-${newId}`,
+        text: "New context note",
+        effect: "",
+      };
+      writeComposerContextStorage({
+        ...ctx,
+        [deck.composer]: [...existing, newFeature],
+      });
       setComposerCtx(readComposerContextStorage());
       return;
     }
@@ -186,14 +230,21 @@ export function useEditableData() {
         if (el.letter !== elementLetter) return el;
         return {
           ...el,
-          features: [...el.features, { id: newId, text: "New feature", effect: "" }],
+          features: [
+            ...el.features,
+            { id: newId, text: "New feature", effect: "" },
+          ],
         };
       }),
     };
     saveEdits({ ...edits, [deckId]: updated });
   };
 
-  const deleteFeature = (deckId: string, elementLetter: string, featureId: string) => {
+  const deleteFeature = (
+    deckId: string,
+    elementLetter: string,
+    featureId: string,
+  ) => {
     if (isCustomId(deckId)) {
       const base = readCustomWLStorage().pieces.find((p) => p.id === deckId);
       if (!base) return;
@@ -201,7 +252,10 @@ export function useEditableData() {
         ...base,
         elements: base.elements.map((el) => {
           if (el.letter !== elementLetter) return el;
-          return { ...el, features: el.features.filter((f) => f.id !== featureId) };
+          return {
+            ...el,
+            features: el.features.filter((f) => f.id !== featureId),
+          };
         }),
       };
       saveCustomDeck(updated);
@@ -228,7 +282,10 @@ export function useEditableData() {
       ...base,
       elements: base.elements.map((el) => {
         if (el.letter !== elementLetter) return el;
-        return { ...el, features: el.features.filter((f) => f.id !== featureId) };
+        return {
+          ...el,
+          features: el.features.filter((f) => f.id !== featureId),
+        };
       }),
     };
     saveEdits({ ...edits, [deckId]: updated });

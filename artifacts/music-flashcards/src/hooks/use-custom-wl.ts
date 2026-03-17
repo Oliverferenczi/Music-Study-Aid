@@ -32,9 +32,17 @@ export function writeCustomWLStorage(data: CustomWLStorage) {
 
 async function fetchSupabaseCustomWL(): Promise<CustomWLStorage | null> {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) return null;
-    return (user.user_metadata?.custom_wl as CustomWLStorage) ?? null;
+    const { data, error } = await supabase
+      .from("edits")
+      .select("edit_key, content")
+      .eq("user_id", user.id)
+      .eq("edit_key", "custom-wl-data");
+    if (error || !data || data.length === 0) return null;
+    return JSON.parse(data[0].content);
   } catch {
     return null;
   }
@@ -42,20 +50,36 @@ async function fetchSupabaseCustomWL(): Promise<CustomWLStorage | null> {
 
 async function saveSupabaseCustomWL(data: CustomWLStorage): Promise<void> {
   try {
-    await supabase.auth.updateUser({ data: { custom_wl: data } });
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return;
+    await supabase.from("edits").upsert(
+      {
+        user_id: user.id,
+        edit_key: "custom-wl-data",
+        content: JSON.stringify(data),
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "user_id,edit_key" },
+    );
   } catch {}
 }
 
 function mergeById<T extends { id: string }>(local: T[], server: T[]): T[] {
   const map = new Map<string, T>();
   server.forEach((item) => map.set(item.id, item));
-  local.forEach((item) => { if (!map.has(item.id)) map.set(item.id, item); });
+  local.forEach((item) => {
+    if (!map.has(item.id)) map.set(item.id, item);
+  });
   return [...map.values()];
 }
 
 export function useCustomWL() {
   const { isAuthenticated, isLoading: authLoading } = useAppAuth();
-  const [stored, setStored] = useState<CustomWLStorage>(() => readCustomWLStorage());
+  const [stored, setStored] = useState<CustomWLStorage>(() =>
+    readCustomWLStorage(),
+  );
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -84,10 +108,13 @@ export function useCustomWL() {
       setStored(next);
       if (isAuthenticated) {
         if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-        saveTimeoutRef.current = setTimeout(() => saveSupabaseCustomWL(next), 2000);
+        saveTimeoutRef.current = setTimeout(
+          () => saveSupabaseCustomWL(next),
+          2000,
+        );
       }
     },
-    [isAuthenticated]
+    [isAuthenticated],
   );
 
   const addComposer = useCallback(
@@ -101,7 +128,7 @@ export function useCustomWL() {
       persist({ ...current, composers: [...current.composers, newComp] });
       return newComp;
     },
-    [persist]
+    [persist],
   );
 
   const deleteComposer = useCallback(
@@ -112,11 +139,11 @@ export function useCustomWL() {
       persist({
         composers: current.composers.filter((c) => c.id !== composerId),
         pieces: current.pieces.filter(
-          (p) => !(p.composer === comp.name && p.category === comp.category)
+          (p) => !(p.composer === comp.name && p.category === comp.category),
         ),
       });
     },
-    [persist]
+    [persist],
   );
 
   const addPiece = useCallback(
@@ -134,15 +161,18 @@ export function useCustomWL() {
       persist({ ...current, pieces: [...current.pieces, deck] });
       return deck;
     },
-    [persist]
+    [persist],
   );
 
   const deletePiece = useCallback(
     (deckId: string) => {
       const current = readCustomWLStorage();
-      persist({ ...current, pieces: current.pieces.filter((p) => p.id !== deckId) });
+      persist({
+        ...current,
+        pieces: current.pieces.filter((p) => p.id !== deckId),
+      });
     },
-    [persist]
+    [persist],
   );
 
   const isCustomPiece = (id: string) => id.startsWith("custom-wl-");

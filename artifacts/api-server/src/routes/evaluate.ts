@@ -3,6 +3,8 @@ import { anthropic } from "@workspace/integrations-anthropic-ai";
 
 const router: IRouter = Router();
 
+const TIMEOUT_MS = 15_000;
+
 router.post("/evaluate", async (req, res) => {
   const { question, userAnswer, modelAnswer, element, workTitle } = req.body;
 
@@ -11,14 +13,18 @@ router.post("/evaluate", async (req, res) => {
     return;
   }
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+
   try {
-    const message = await anthropic.messages.create({
-      model: "claude-sonnet-4-6",
-      max_tokens: 8192,
-      messages: [
-        {
-          role: "user",
-          content: `You are an expert A-Level Music examiner evaluating a student's flashcard answer.
+    const message = await anthropic.messages.create(
+      {
+        model: "claude-sonnet-4-6",
+        max_tokens: 800,
+        messages: [
+          {
+            role: "user",
+            content: `You are an expert A-Level Music examiner evaluating a student's flashcard answer.
 
 Set Work: ${workTitle}
 Element: ${element}
@@ -44,9 +50,13 @@ Scoring guide:
 - incorrect (0-3): Student's answer was wrong, missing, or significantly off
 
 Only output the JSON object, nothing else.`,
-        },
-      ],
-    });
+          },
+        ],
+      },
+      { signal: controller.signal }
+    );
+
+    clearTimeout(timer);
 
     const content = message.content[0];
     if (content.type !== "text") {
@@ -71,7 +81,15 @@ Only output the JSON object, nothing else.`,
       feedback: parsed.feedback || "No feedback available.",
       modelAnswer: parsed.modelAnswer || modelAnswer,
     });
-  } catch (error) {
+  } catch (error: unknown) {
+    clearTimeout(timer);
+    if (
+      error instanceof Error &&
+      (error.name === "AbortError" || error.message?.includes("abort"))
+    ) {
+      res.status(504).json({ error: "Request timed out" });
+      return;
+    }
     console.error("Evaluate error:", error);
     res.status(500).json({ error: "Failed to evaluate answer" });
   }

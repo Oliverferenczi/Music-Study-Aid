@@ -1,12 +1,54 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRoute, useLocation } from "wouter";
 import { useEditableData } from "@/hooks/use-editable-data";
 import { useEvaluateAnswer } from "@workspace/api-client-react";
 import {
-  FlaskConical, ChevronRight, ChevronLeft, Loader2,
+  FlaskConical, ChevronRight, ChevronLeft, Loader2, AlertTriangle,
   CheckCircle2, XCircle, AlertCircle, BookOpen, Headphones,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+const MARKING_TIMEOUT_MS = 15_000;
+
+function useMarkingTimeout(isPending: boolean) {
+  const [timedOut, setTimedOut] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (isPending) {
+      setTimedOut(false);
+      timerRef.current = setTimeout(() => setTimedOut(true), MARKING_TIMEOUT_MS);
+    } else {
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = null;
+      setTimedOut(false);
+    }
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, [isPending]);
+
+  return timedOut;
+}
+
+function MarkingLoader({ timedOut, onRetry }: { timedOut: boolean; onRetry: () => void }) {
+  if (timedOut) {
+    return (
+      <div className="card-panel p-10 flex flex-col items-center gap-3 text-muted-foreground">
+        <AlertTriangle className="w-6 h-6 text-amber-500" />
+        <p className="text-sm font-medium text-foreground">Taking longer than usual</p>
+        <p className="text-xs text-center">The AI is slow to respond. Please try again.</p>
+        <button onClick={onRetry} className="btn-secondary text-xs mt-1">Try again</button>
+      </div>
+    );
+  }
+  return (
+    <div className="card-panel p-10 flex flex-col items-center gap-3 text-muted-foreground">
+      <Loader2 className="w-6 h-6 animate-spin text-primary" />
+      <p className="text-sm font-medium text-foreground">Marking your answers…</p>
+    </div>
+  );
+}
 
 const CATEGORIES = [
   "Vocal Music",
@@ -139,6 +181,7 @@ function TestByDeck({ deckId }: { deckId: string }) {
 
   const eval_ = evaluateMutation.data;
   const isPending = evaluateMutation.isPending;
+  const timedOut = useMarkingTimeout(isPending);
 
   return (
     <div className="space-y-5 max-w-xl mx-auto">
@@ -146,10 +189,7 @@ function TestByDeck({ deckId }: { deckId: string }) {
         <ChevronLeft className="w-3.5 h-3.5" /> Try another
       </button>
       {isPending ? (
-        <div className="card-panel p-10 flex flex-col items-center gap-3 text-muted-foreground">
-          <Loader2 className="w-6 h-6 animate-spin text-primary" />
-          <p className="text-sm">Evaluating your answer...</p>
-        </div>
+        <MarkingLoader timedOut={timedOut} onRetry={restart} />
       ) : eval_ ? (
         <>
           <ScoreCard eval_={eval_} answer={answer} />
@@ -246,6 +286,7 @@ function MultiDeckSession({ config, onFinish }: { config: SessionConfig; onFinis
 
   const eval_ = evaluateMutation.data;
   const isPending = evaluateMutation.isPending;
+  const timedOut = useMarkingTimeout(isPending);
   const isLast = idx + 1 >= total;
 
   return (
@@ -283,10 +324,7 @@ function MultiDeckSession({ config, onFinish }: { config: SessionConfig; onFinis
           </button>
         </>
       ) : isPending ? (
-        <div className="card-panel p-10 flex flex-col items-center gap-3 text-muted-foreground">
-          <Loader2 className="w-6 h-6 animate-spin text-primary" />
-          <p className="text-sm">Evaluating your answer...</p>
-        </div>
+        <MarkingLoader timedOut={timedOut} onRetry={() => { evaluateMutation.reset(); setStep("question"); setAnswer(""); }} />
       ) : eval_ ? (
         <>
           <ScoreCard eval_={eval_} answer={answer} />

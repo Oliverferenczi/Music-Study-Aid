@@ -19,27 +19,72 @@ export interface DeckProgress {
 
 const STORAGE_KEY = "music-flashcards-progress-v2";
 
-async function fetchSupabaseProgress(): Promise<Record<string, DeckProgress> | null> {
+async function fetchSupabaseProgress(): Promise<Record<
+  string,
+  DeckProgress
+> | null> {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) return null;
-    const raw = user.user_metadata?.progress as Record<string, DeckProgress> | undefined;
-    return raw ?? null;
+    const { data, error } = await supabase
+      .from("progress")
+      .select("piece_el_key, status")
+      .eq("user_id", user.id);
+    if (error || !data) return null;
+    const result: Record<string, DeckProgress> = {};
+    data.forEach((row: any) => {
+      const [deckId, cardId] = row.piece_el_key.split("__");
+      if (!result[deckId]) {
+        result[deckId] = {
+          deckId,
+          cards: {},
+          lastStudied: new Date().toISOString(),
+        };
+      }
+      result[deckId].cards[cardId] = {
+        cardId,
+        rating: row.status as CardRating,
+        lastStudied: new Date().toISOString(),
+        history: [row.status as CardRating],
+      };
+    });
+    return result;
   } catch {
     return null;
   }
 }
 
-async function saveSupabaseProgress(progress: Record<string, DeckProgress>): Promise<void> {
+async function saveSupabaseProgress(
+  progress: Record<string, DeckProgress>,
+): Promise<void> {
   try {
-    await supabase.auth.updateUser({ data: { progress } });
-  } catch {
-  }
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return;
+    const rows = [];
+    for (const deckId of Object.keys(progress)) {
+      for (const cardId of Object.keys(progress[deckId].cards)) {
+        rows.push({
+          user_id: user.id,
+          piece_el_key: `${deckId}__${cardId}`,
+          status: progress[deckId].cards[cardId].rating,
+          updated_at: new Date().toISOString(),
+        });
+      }
+    }
+    if (rows.length === 0) return;
+    await supabase
+      .from("progress")
+      .upsert(rows, { onConflict: "user_id,piece_el_key" });
+  } catch {}
 }
 
 function mergeProgress(
   local: Record<string, DeckProgress>,
-  server: Record<string, DeckProgress>
+  server: Record<string, DeckProgress>,
 ): Record<string, DeckProgress> {
   const merged: Record<string, DeckProgress> = { ...server };
   for (const deckId of Object.keys(local)) {
@@ -66,15 +111,21 @@ export function useStudyState() {
     if (authLoading) return;
 
     let localRaw: string | null = null;
-    try { localRaw = localStorage.getItem(STORAGE_KEY); } catch {}
-    const local: Record<string, DeckProgress> = localRaw ? JSON.parse(localRaw) : {};
+    try {
+      localRaw = localStorage.getItem(STORAGE_KEY);
+    } catch {}
+    const local: Record<string, DeckProgress> = localRaw
+      ? JSON.parse(localRaw)
+      : {};
 
     if (isAuthenticated) {
       fetchSupabaseProgress().then((server) => {
         if (server && Object.keys(server).length > 0) {
           const merged = mergeProgress(local, server);
           setProgress(merged);
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch {}
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+          } catch {}
         } else {
           setProgress(local);
           if (Object.keys(local).length > 0) {
@@ -92,7 +143,9 @@ export function useStudyState() {
   const save = useCallback(
     (next: Record<string, DeckProgress>) => {
       setProgress(next);
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch {}
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch {}
       if (isAuthenticated) {
         if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
         saveTimeoutRef.current = setTimeout(() => {
@@ -100,13 +153,17 @@ export function useStudyState() {
         }, 2000);
       }
     },
-    [isAuthenticated]
+    [isAuthenticated],
   );
 
   const rateCard = (deckId: string, cardId: string, rating: CardRating) => {
     const next = { ...progress };
     if (!next[deckId]) {
-      next[deckId] = { deckId, cards: {}, lastStudied: new Date().toISOString() };
+      next[deckId] = {
+        deckId,
+        cards: {},
+        lastStudied: new Date().toISOString(),
+      };
     }
     next[deckId].lastStudied = new Date().toISOString();
     const existing = next[deckId].cards[cardId];
@@ -125,9 +182,12 @@ export function useStudyState() {
 
   const getDeckStats = (deckId: string, totalCards: number) => {
     const deck = progress[deckId];
-    if (!deck) return { confident: 0, nearly: 0, notyet: 0, unseen: totalCards };
+    if (!deck)
+      return { confident: 0, nearly: 0, notyet: 0, unseen: totalCards };
 
-    let confident = 0, nearly = 0, notyet = 0;
+    let confident = 0,
+      nearly = 0,
+      notyet = 0;
     Object.values(deck.cards).forEach((c) => {
       if (c.rating === "confident") confident++;
       else if (c.rating === "nearly") nearly++;

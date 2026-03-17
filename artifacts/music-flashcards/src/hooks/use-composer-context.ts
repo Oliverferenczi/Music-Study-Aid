@@ -42,23 +42,55 @@ export function getComposerContext(composerName: string): Feature[] {
 
 async function fetchSupabaseComposerCtx(): Promise<ComposerContextMap | null> {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) return null;
-    return (user.user_metadata?.composer_ctx as ComposerContextMap) ?? null;
+    const { data, error } = await supabase
+      .from("edits")
+      .select("edit_key, content")
+      .eq("user_id", user.id)
+      .like("edit_key", "composer-ctx__%");
+    if (error || !data) return null;
+    const result: ComposerContextMap = {};
+    data.forEach((row: any) => {
+      const composerName = row.edit_key.replace("composer-ctx__", "");
+      try {
+        result[composerName] = JSON.parse(row.content);
+      } catch {}
+    });
+    return result;
   } catch {
     return null;
   }
 }
 
-async function saveSupabaseComposerCtx(data: ComposerContextMap): Promise<void> {
+async function saveSupabaseComposerCtx(
+  data: ComposerContextMap,
+): Promise<void> {
   try {
-    await supabase.auth.updateUser({ data: { composer_ctx: data } });
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return;
+    const rows = Object.entries(data).map(([composer, features]) => ({
+      user_id: user.id,
+      edit_key: `composer-ctx__${composer}`,
+      content: JSON.stringify(features),
+      updated_at: new Date().toISOString(),
+    }));
+    if (rows.length === 0) return;
+    await supabase
+      .from("edits")
+      .upsert(rows, { onConflict: "user_id,edit_key" });
   } catch {}
 }
 
 export function useComposerContext() {
   const { isAuthenticated, isLoading: authLoading } = useAppAuth();
-  const [_stored, setStored] = useState<ComposerContextMap>(() => readComposerContextStorage());
+  const [_stored, setStored] = useState<ComposerContextMap>(() =>
+    readComposerContextStorage(),
+  );
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -84,10 +116,13 @@ export function useComposerContext() {
       setStored(next);
       if (isAuthenticated) {
         if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-        saveTimeoutRef.current = setTimeout(() => saveSupabaseComposerCtx(next), 2000);
+        saveTimeoutRef.current = setTimeout(
+          () => saveSupabaseComposerCtx(next),
+          2000,
+        );
       }
     },
-    [isAuthenticated]
+    [isAuthenticated],
   );
 
   const getContext = useCallback((composerName: string): Feature[] => {
@@ -95,34 +130,49 @@ export function useComposerContext() {
   }, []);
 
   const updateContextFeature = useCallback(
-    (composerName: string, featureId: string, text: string, effect?: string, widerListening?: string) => {
+    (
+      composerName: string,
+      featureId: string,
+      text: string,
+      effect?: string,
+      widerListening?: string,
+    ) => {
       const current = readComposerContextStorage();
       const existing = getComposerContext(composerName);
       const updated = existing.map((f) =>
-        f.id === featureId ? { ...f, text, effect, widerListening: widerListening || undefined } : f
+        f.id === featureId
+          ? { ...f, text, effect, widerListening: widerListening || undefined }
+          : f,
       );
       persist({ ...current, [composerName]: updated });
     },
-    [persist]
+    [persist],
   );
 
   const addContextFeature = useCallback(
     (composerName: string) => {
       const current = readComposerContextStorage();
       const existing = getComposerContext(composerName);
-      const newFeature: Feature = { id: `ctx-${Date.now()}`, text: "New context note", effect: "" };
+      const newFeature: Feature = {
+        id: `ctx-${Date.now()}`,
+        text: "New context note",
+        effect: "",
+      };
       persist({ ...current, [composerName]: [...existing, newFeature] });
     },
-    [persist]
+    [persist],
   );
 
   const deleteContextFeature = useCallback(
     (composerName: string, featureId: string) => {
       const current = readComposerContextStorage();
       const existing = getComposerContext(composerName);
-      persist({ ...current, [composerName]: existing.filter((f) => f.id !== featureId) });
+      persist({
+        ...current,
+        [composerName]: existing.filter((f) => f.id !== featureId),
+      });
     },
-    [persist]
+    [persist],
   );
 
   const resetContextToBase = useCallback(
@@ -131,7 +181,7 @@ export function useComposerContext() {
       const { [composerName]: _, ...rest } = current;
       persist(rest);
     },
-    [persist]
+    [persist],
   );
 
   return {
