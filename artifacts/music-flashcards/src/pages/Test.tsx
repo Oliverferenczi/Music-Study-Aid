@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useRoute, useLocation } from "wouter";
 import { useEditableData } from "@/hooks/use-editable-data";
-import { ELEMENT_COLORS } from "@/data/flashcardData";
 import { useEvaluateAnswer } from "@workspace/api-client-react";
 import { FlaskConical, ChevronRight, ChevronLeft, Loader2, CheckCircle2, XCircle, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -14,23 +13,33 @@ function TestByDeck({ deckId }: { deckId: string }) {
   const [, setLocation] = useLocation();
   const evaluateMutation = useEvaluateAnswer();
 
-  const [step, setStep] = useState<Step>("setup");
-  const [selectedLetter, setSelectedLetter] = useState<string>("");
+  const isWL = deck?.type === "Wider Listening";
+
+  const [step, setStep] = useState<Step>(isWL ? "question" : "setup");
+  const [selectedLetter, setSelectedLetter] = useState<string>(isWL ? "WL" : "");
   const [numFeatures, setNumFeatures] = useState(3);
   const [answer, setAnswer] = useState("");
 
   if (!deck) return <div className="text-center py-20 text-muted-foreground">Deck not found.</div>;
 
-  const selectedEl = deck.elements.find((e) => e.letter === selectedLetter);
-  const col = selectedEl ? ELEMENT_COLORS[selectedEl.letter] : null;
+  const pieceTitle = deck.title.replace(`${deck.composer} – `, "");
 
-  const modelAnswer = selectedEl
-    ? selectedEl.features.slice(0, numFeatures).map((f) => f.text + (f.effect ? ` (${f.effect})` : "")).join("; ")
-    : "";
+  // For WL: use all features from the single WL element; for Set Works: selected element
+  const selectedEl = isWL
+    ? deck.elements[0]
+    : deck.elements.find((e) => e.letter === selectedLetter);
 
-  const question = selectedEl
-    ? `Describe ${numFeatures} key feature${numFeatures > 1 ? "s" : ""} of ${selectedEl.element} in "${deck.title.replace(`${deck.composer} – `, "")}".`
-    : "";
+  const modelAnswer = isWL
+    ? (selectedEl?.features.map((f) => f.text).join("; ") ?? "")
+    : (selectedEl
+      ? selectedEl.features.slice(0, numFeatures).map((f) => f.text + (f.effect ? ` (${f.effect})` : "")).join("; ")
+      : "");
+
+  const question = isWL
+    ? `Describe the key musical features of "${pieceTitle}". Include details about instrumentation, texture, harmony, rhythm, structure and any other notable characteristics.`
+    : (selectedEl
+      ? `Describe ${numFeatures} key feature${numFeatures > 1 ? "s" : ""} of ${selectedEl.element} in "${pieceTitle}".`
+      : "");
 
   const submit = () => {
     if (!answer.trim() || !selectedEl) return;
@@ -39,7 +48,7 @@ function TestByDeck({ deckId }: { deckId: string }) {
         question,
         userAnswer: answer,
         modelAnswer,
-        element: selectedEl.element,
+        element: isWL ? "Key Musical Features" : selectedEl.element,
         workTitle: deck.title,
       }
     });
@@ -47,46 +56,40 @@ function TestByDeck({ deckId }: { deckId: string }) {
   };
 
   const restart = () => {
-    setStep("setup");
+    setStep(isWL ? "question" : "setup");
     setAnswer("");
     evaluateMutation.reset();
   };
 
-  // Setup step
-  if (step === "setup") {
+  // ── Setup step (Set Works only) ──────────────────────────────
+  if (step === "setup" && !isWL) {
     return (
       <div className="space-y-6 max-w-xl mx-auto">
         <button onClick={() => setLocation(-1 as any)} className="text-sm text-primary font-medium hover:underline">Back</button>
         <div>
           <p className="section-label mb-1">{deck.composer}</p>
-          <h2 className="text-xl font-display font-bold">{deck.title.replace(`${deck.composer} – `, "")}</h2>
+          <h2 className="text-xl font-display font-bold">{pieceTitle}</h2>
         </div>
 
         <div className="space-y-4">
           <div>
             <p className="section-label mb-2">Choose an element</p>
             <div className="grid grid-cols-2 gap-2">
-              {deck.elements.map((el) => {
-                const c = ELEMENT_COLORS[el.letter];
-                return (
-                  <button
-                    key={el.letter}
-                    onClick={() => setSelectedLetter(el.letter)}
-                    className={cn(
-                      "flex items-center gap-2.5 p-3 rounded-lg border text-left transition-all",
-                      selectedLetter === el.letter ? "border-primary ring-1 ring-primary" : "border-border hover:border-primary/40"
-                    )}
-                  >
-                    <span
-                      className="w-6 h-6 rounded text-[10px] font-bold flex items-center justify-center shrink-0"
-                      style={{ backgroundColor: c?.bg, color: c?.text }}
-                    >
-                      {el.letter}
-                    </span>
-                    <span className="text-sm font-medium">{el.element}</span>
-                  </button>
-                );
-              })}
+              {deck.elements.map((el) => (
+                <button
+                  key={el.letter}
+                  onClick={() => setSelectedLetter(el.letter)}
+                  className={cn(
+                    "flex items-center gap-2.5 p-3 rounded-lg border text-left transition-all",
+                    selectedLetter === el.letter ? "border-primary ring-1 ring-primary" : "border-border hover:border-primary/40"
+                  )}
+                >
+                  <span className="w-6 h-6 rounded text-[10px] font-bold flex items-center justify-center shrink-0 bg-muted text-muted-foreground">
+                    {el.letter}
+                  </span>
+                  <span className="text-sm font-medium">{el.element}</span>
+                </button>
+              ))}
             </div>
           </div>
 
@@ -120,23 +123,18 @@ function TestByDeck({ deckId }: { deckId: string }) {
     );
   }
 
-  // Question step
+  // ── Question step ─────────────────────────────────────────────
   if (step === "question") {
     return (
       <div className="space-y-5 max-w-xl mx-auto">
-        <button onClick={() => setStep("setup")} className="text-sm text-primary font-medium hover:underline flex items-center gap-1">
+        <button onClick={() => isWL ? setLocation(-1 as any) : setStep("setup")} className="text-sm text-primary font-medium hover:underline flex items-center gap-1">
           <ChevronLeft className="w-3.5 h-3.5" /> Back
         </button>
 
         <div>
-          {col && (
-            <span
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold mb-3"
-              style={{ backgroundColor: col.bg, color: col.text }}
-            >
-              {selectedEl?.letter} · {selectedEl?.element}
-            </span>
-          )}
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold mb-3 bg-muted text-muted-foreground">
+            {isWL ? "Wider Listening" : `${selectedEl?.letter} · ${selectedEl?.element}`}
+          </span>
           <h2 className="text-lg font-semibold text-foreground leading-snug">{question}</h2>
           <p className="text-sm text-muted-foreground mt-1">AI will check your answer against the mark scheme.</p>
         </div>
@@ -161,7 +159,7 @@ function TestByDeck({ deckId }: { deckId: string }) {
     );
   }
 
-  // Result step
+  // ── Result step ───────────────────────────────────────────────
   const eval_ = evaluateMutation.data;
   const isPending = evaluateMutation.isPending;
 
@@ -178,7 +176,6 @@ function TestByDeck({ deckId }: { deckId: string }) {
         </div>
       ) : eval_ ? (
         <>
-          {/* Score header */}
           <div className={cn("card-panel p-5 flex items-start gap-4", {
             "border-emerald-200 bg-emerald-50": eval_.result === "correct",
             "border-amber-200 bg-amber-50": eval_.result === "partially_correct",
@@ -208,7 +205,6 @@ function TestByDeck({ deckId }: { deckId: string }) {
             </div>
           </div>
 
-          {/* Your answer vs model answer */}
           <div className="grid md:grid-cols-2 gap-4">
             <div className="card-panel p-4">
               <p className="section-label mb-2">Your answer</p>
@@ -217,10 +213,10 @@ function TestByDeck({ deckId }: { deckId: string }) {
             <div className="card-panel p-4">
               <p className="section-label mb-2">Mark scheme</p>
               <ol className="space-y-2">
-                {selectedEl?.features.slice(0, numFeatures).map((f, i) => (
+                {(isWL ? selectedEl?.features : selectedEl?.features.slice(0, numFeatures))?.map((f, i) => (
                   <li key={f.id} className="text-sm text-foreground">
                     <span className="font-semibold">{i + 1}. </span>{f.text}
-                    {f.effect && <span className="text-xs text-primary block ml-4 mt-0.5">→ {f.effect}</span>}
+                    {f.effect && <span className="text-xs text-muted-foreground block ml-4 mt-0.5">→ {f.effect}</span>}
                   </li>
                 ))}
               </ol>
@@ -228,7 +224,7 @@ function TestByDeck({ deckId }: { deckId: string }) {
           </div>
 
           <button onClick={restart} className="w-full btn-secondary">
-            Test another element
+            {isWL ? "Test again" : "Test another element"}
           </button>
         </>
       ) : null}
@@ -241,7 +237,6 @@ export default function Test() {
   const { getAllDecks } = useEditableData();
   const [, setLocation] = useLocation();
 
-  // If we have a deckId, go straight to the test
   if (params?.id) {
     return (
       <div className="space-y-0">
@@ -250,7 +245,6 @@ export default function Test() {
     );
   }
 
-  // Otherwise, show all decks to pick from
   const allDecks = getAllDecks().filter((d) => d.type === "Set Work");
 
   return (

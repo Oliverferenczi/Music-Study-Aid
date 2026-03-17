@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { useEditableData } from "@/hooks/use-editable-data";
 import { useStudyState } from "@/hooks/use-study-state";
-import { ELEMENT_COLORS } from "@/data/flashcardData";
 import { ChevronRight, Headphones } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -53,7 +52,7 @@ export default function WiderListening() {
         <header>
           <h1 className="text-2xl font-display font-bold">Wider Listening</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Comparison pieces for Question 6. Use DR T SMITH alongside your set works.
+            Comparison pieces for Question 6. Study key features to compare with your set works.
           </p>
         </header>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -91,7 +90,7 @@ export default function WiderListening() {
         <div className="card-panel p-5 bg-muted/30">
           <p className="text-sm text-muted-foreground">
             <span className="font-semibold text-foreground">Tip: </span>
-            For Question 6, compare specific musical features using DR T SMITH — not just the piece name.
+            For Question 6, compare specific musical features — not just the piece name.
             Focus on similarities and differences in texture, harmony, structure and instrumentation.
           </p>
         </div>
@@ -127,8 +126,8 @@ export default function WiderListening() {
                 onClick={() => setSelectedComposer(composer)}
                 className="card-panel card-hover text-left p-5 w-full group flex items-center gap-4"
               >
-                <div className="w-10 h-10 rounded-lg bg-violet-50 flex items-center justify-center shrink-0 group-hover:bg-violet-100 transition-colors">
-                  <Headphones className="w-5 h-5 text-violet-600" />
+                <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center shrink-0 group-hover:bg-muted/80 transition-colors">
+                  <Headphones className="w-5 h-5 text-muted-foreground" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors">{composer}</h3>
@@ -170,10 +169,10 @@ export default function WiderListening() {
         {composerDecks.map((deck) => {
           const pct = getDeckCompleteness(deck.id, deck.elements.length);
           const stats = getDeckStats(deck.id, deck.elements.length);
-          const elementLetters = deck.elements.map((e) => e.letter);
+          const features = deck.elements[0]?.features ?? [];
           return (
             <div key={deck.id} className="card-panel p-5">
-              <div className="flex items-start justify-between gap-4 mb-4">
+              <div className="flex items-start justify-between gap-4 mb-3">
                 <div className="flex-1 min-w-0">
                   <h3 className="font-semibold text-foreground leading-snug">
                     {deck.title.replace(`${deck.composer} – `, "")}
@@ -187,20 +186,14 @@ export default function WiderListening() {
                 <span className={cn("text-sm font-bold tabular-nums shrink-0", pctColor(pct))}>{pct}%</span>
               </div>
 
-              <div className="flex flex-wrap gap-1.5 mb-4">
-                {elementLetters.map((letter) => {
-                  const col = ELEMENT_COLORS[letter];
-                  return col ? (
-                    <span
-                      key={letter}
-                      className="text-[10px] font-bold px-2 py-0.5 rounded-full"
-                      style={{ background: col.bg, color: col.text, border: `1px solid ${col.border}` }}
-                    >
-                      {col.label.split(" / ")[0].split(" ")[0]}
-                    </span>
-                  ) : null;
-                })}
-              </div>
+              <ul className="space-y-1 mb-4">
+                {features.map((f) => (
+                  <li key={f.id} className="text-xs text-muted-foreground leading-snug flex gap-1.5">
+                    <span className="shrink-0 mt-0.5">·</span>
+                    <span>{f.text}</span>
+                  </li>
+                ))}
+              </ul>
 
               <Link
                 href={`/decks/${deck.id}`}

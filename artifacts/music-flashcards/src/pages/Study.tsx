@@ -1,17 +1,15 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { useRoute, useLocation } from "wouter";
 import { useEditableData } from "@/hooks/use-editable-data";
 import { useStudyState, type CardRating } from "@/hooks/use-study-state";
-import { ELEMENT_COLORS, type ElementData } from "@/data/flashcardData";
+import { type ElementData } from "@/data/flashcardData";
 import { CheckCircle2, ChevronRight, Eye, PenLine, RotateCcw, Flag } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 type Phase = "learn" | "recall" | "result";
 
 function buildQueue(elements: ElementData[], selectedLetters: string[], mode: string): ElementData[] {
   const filtered = elements.filter((e) => selectedLetters.includes(e.letter));
   if (mode === "linear") return [...filtered];
-  // memory or spaced: shuffle
   const arr = [...filtered];
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -31,6 +29,8 @@ export default function Study() {
   const selectedLetters = (searchParams.get("elements") ?? "").split(",").filter(Boolean);
   const mode = (searchParams.get("mode") ?? "memory") as string;
 
+  const isWL = deck?.type === "Wider Listening";
+
   const [queue, setQueue] = useState<ElementData[]>(() =>
     deck ? buildQueue(deck.elements, selectedLetters, mode) : []
   );
@@ -49,7 +49,7 @@ export default function Study() {
         <div>
           <h2 className="text-2xl font-display font-bold text-foreground">Session Complete</h2>
           <p className="text-muted-foreground mt-2">
-            You worked through {queue.length} element{queue.length !== 1 ? "s" : ""} for this piece.
+            You worked through {queue.length} {isWL ? "piece" : "element"}{queue.length !== 1 ? "s" : ""}.
           </p>
         </div>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -72,14 +72,11 @@ export default function Study() {
   }
 
   const card = queue[cardIndex];
-  const col = ELEMENT_COLORS[card.letter];
 
   const goNext = (rating: CardRating) => {
-    // Save rating
     rateCard(deck.id, card.letter, rating);
 
-    if (mode === "spaced" && (rating === "nearly" || rating === "notyet")) {
-      // Put card back in queue
+    if (!isWL && mode === "spaced" && (rating === "nearly" || rating === "notyet")) {
       const insertAt = Math.min(cardIndex + (rating === "notyet" ? 2 : 4), queue.length);
       const newQueue = [...queue];
       newQueue.splice(insertAt, 0, card);
@@ -97,6 +94,7 @@ export default function Study() {
   };
 
   const progressPct = Math.round((cardIndex / queue.length) * 100);
+  const pieceTitle = deck.title.replace(`${deck.composer} – `, "");
 
   return (
     <div className="max-w-2xl mx-auto space-y-5">
@@ -118,24 +116,21 @@ export default function Study() {
         />
       </div>
 
-      {/* Element badge */}
+      {/* Card label */}
       <div className="flex items-center gap-2">
-        <span
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold"
-          style={{ backgroundColor: col?.bg, color: col?.text }}
-        >
-          {card.letter} · {card.element}
+        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-muted text-muted-foreground">
+          {isWL ? pieceTitle : `${card.letter} · ${card.element}`}
         </span>
-        <span className="text-xs text-muted-foreground">
-          {deck.title.replace(`${deck.composer} – `, "")}
-        </span>
+        {!isWL && (
+          <span className="text-xs text-muted-foreground">{pieceTitle}</span>
+        )}
       </div>
 
       {/* ── PHASE: LEARN ───────────────────────── */}
       {phase === "learn" && (
         <div className="card-panel p-6 space-y-5">
           <div>
-            <p className="section-label mb-3">Read and memorise these features</p>
+            <p className="section-label mb-3">Read and memorise {isWL ? "these key features" : "these features"}</p>
             <ol className="space-y-4">
               {card.features.map((f, i) => (
                 <li key={f.id} className="flex gap-3">
@@ -168,8 +163,10 @@ export default function Study() {
           <div>
             <p className="section-label mb-1">Write from memory</p>
             <p className="text-sm text-muted-foreground">
-              What do you remember about <strong className="text-foreground">{card.element}</strong> in this piece?
-              List as many features as you can.
+              {isWL
+                ? <>What key musical features do you remember about <strong className="text-foreground">{pieceTitle}</strong>?</>
+                : <>What do you remember about <strong className="text-foreground">{card.element}</strong> in this piece? List as many features as you can.</>
+              }
             </p>
           </div>
           <textarea
@@ -213,20 +210,17 @@ export default function Study() {
 
               {/* Correct features */}
               <div>
-                <p className="section-label mb-2 flex items-center gap-1.5" style={{ color: col?.text }}>
+                <p className="section-label mb-2 flex items-center gap-1.5">
                   <Flag className="w-3.5 h-3.5" /> The features
                 </p>
-                <div
-                  className="rounded-lg p-4 space-y-3"
-                  style={{ backgroundColor: col?.bg }}
-                >
+                <div className="rounded-lg p-4 space-y-3 bg-muted/50">
                   {card.features.map((f, i) => (
                     <div key={f.id}>
                       <p className="text-sm font-medium text-foreground">
                         {i + 1}. {f.text}
                       </p>
                       {f.effect && (
-                        <p className="text-xs mt-0.5 pl-3" style={{ color: col?.text }}>
+                        <p className="text-xs mt-0.5 pl-3 text-muted-foreground">
                           → {f.effect}
                         </p>
                       )}
