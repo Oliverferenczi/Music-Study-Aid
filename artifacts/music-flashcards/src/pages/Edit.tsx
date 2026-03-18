@@ -29,12 +29,15 @@ interface AddState {
   composerName?: string;
   pieceName?: string;
   input: string;
+  relatesTo: string;
+  period: string;
 }
 
 export default function Edit() {
   const { getAllDecks, updateFeatureText, addFeature, deleteFeature, resetDeck } = useEditableData();
   const {
     customComposers,
+    customTags,
     deletedComposerKeys,
     renamedComposerMap,
     deletedPieceIds,
@@ -48,6 +51,14 @@ export default function Edit() {
   } = useCustomWL();
 
   const allDecks = getAllDecks();
+
+  // Derive tag options for the add-piece form
+  const PERIOD_ORDER = ["Baroque", "Classical", "Romantic", "20th Century", "Contemporary"];
+  const wlDecks = allDecks.filter((d) => d.type === "Wider Listening");
+  const dataRelatesToValues = [...new Set(wlDecks.map((d) => d.relatesTo).filter(Boolean) as string[])].sort();
+  const allRelatesToOptions = [...new Set([...dataRelatesToValues, ...(customTags?.relatesTo ?? [])])].sort();
+  const customExtraPeriods = (customTags?.period ?? []).filter((p) => !PERIOD_ORDER.includes(p));
+  const allPeriodOptions = [...PERIOD_ORDER, ...customExtraPeriods];
 
   const [section, setSection] = useState<"Set Work" | "Wider Listening" | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
@@ -399,7 +410,7 @@ export default function Edit() {
             </div>
           ) : (
             <button
-              onClick={() => setAddState({ input: "" })}
+              onClick={() => setAddState({ input: "", relatesTo: "", period: "" })}
               className="w-full flex items-center gap-2 px-4 py-3 rounded-lg border border-dashed border-border text-sm text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
             >
               <Plus className="w-4 h-4" /> Add Composer
@@ -640,17 +651,46 @@ export default function Edit() {
                   value={addState.input}
                   onChange={(e) => setAddState({ ...addState, input: e.target.value })}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" && addState.input.trim()) {
-                      addPiece(selectedComposer, selectedCategory, addState.input);
-                      setAddState(null);
-                    }
                     if (e.key === "Escape") setAddState(null);
                   }}
                 />
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium text-muted-foreground">Relates to (optional)</label>
+                    <input
+                      list="wl-relates-to-options"
+                      className="w-full border border-border rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                      placeholder="e.g. J.S. Bach"
+                      value={addState.relatesTo}
+                      onChange={(e) => setAddState({ ...addState, relatesTo: e.target.value })}
+                    />
+                    <datalist id="wl-relates-to-options">
+                      {allRelatesToOptions.map((v) => <option key={v} value={v} />)}
+                    </datalist>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium text-muted-foreground">Period (optional)</label>
+                    <input
+                      list="wl-period-options"
+                      className="w-full border border-border rounded px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                      placeholder="e.g. Baroque"
+                      value={addState.period}
+                      onChange={(e) => setAddState({ ...addState, period: e.target.value })}
+                    />
+                    <datalist id="wl-period-options">
+                      {allPeriodOptions.map((v) => <option key={v} value={v} />)}
+                    </datalist>
+                  </div>
+                </div>
                 <p className="text-xs text-muted-foreground">After saving, expand the piece to add features.</p>
                 <div className="flex gap-2">
                   <button
-                    onClick={() => { if (addState.input.trim()) { addPiece(selectedComposer, selectedCategory, addState.input); setAddState(null); } }}
+                    onClick={() => {
+                      if (addState.input.trim()) {
+                        addPiece(selectedComposer, selectedCategory, addState.input, addState.relatesTo || undefined, addState.period || undefined);
+                        setAddState(null);
+                      }
+                    }}
                     className="btn-primary text-xs flex items-center gap-1"
                   >
                     <Check className="w-3 h-3" /> Save
@@ -662,7 +702,7 @@ export default function Edit() {
               </div>
             ) : (
               <button
-                onClick={() => setAddState({ pieceName: "", input: "" })}
+                onClick={() => setAddState({ pieceName: "", input: "", relatesTo: "", period: "" })}
                 className="w-full flex items-center gap-2 px-4 py-3 rounded-lg border border-dashed border-border text-sm text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
               >
                 <Plus className="w-4 h-4" /> Add Piece

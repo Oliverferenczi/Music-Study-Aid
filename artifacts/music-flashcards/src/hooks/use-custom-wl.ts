@@ -12,6 +12,11 @@ export interface CustomComposer {
   category: string;
 }
 
+export interface CustomTags {
+  relatesTo: string[];
+  period: string[];
+}
+
 export interface CustomWLStorage {
   composers: CustomComposer[];
   pieces: Deck[];
@@ -19,6 +24,7 @@ export interface CustomWLStorage {
   renamedComposers: Record<string, string>;
   deletedPieces: string[];
   renamedPieces: Record<string, string>;
+  customTags: CustomTags;
 }
 
 const EMPTY_STORAGE: CustomWLStorage = {
@@ -28,6 +34,7 @@ const EMPTY_STORAGE: CustomWLStorage = {
   renamedComposers: {},
   deletedPieces: [],
   renamedPieces: {},
+  customTags: { relatesTo: [], period: [] },
 };
 
 export function readCustomWLStorage(): CustomWLStorage {
@@ -42,6 +49,10 @@ export function readCustomWLStorage(): CustomWLStorage {
         renamedComposers: parsed.renamedComposers ?? {},
         deletedPieces: parsed.deletedPieces ?? [],
         renamedPieces: parsed.renamedPieces ?? {},
+        customTags: {
+          relatesTo: parsed.customTags?.relatesTo ?? [],
+          period: parsed.customTags?.period ?? [],
+        },
       };
     }
   } catch {}
@@ -73,6 +84,10 @@ async function fetchSupabaseCustomWL(): Promise<CustomWLStorage | null> {
       renamedComposers: parsed.renamedComposers ?? {},
       deletedPieces: parsed.deletedPieces ?? [],
       renamedPieces: parsed.renamedPieces ?? {},
+      customTags: {
+        relatesTo: parsed.customTags?.relatesTo ?? [],
+        period: parsed.customTags?.period ?? [],
+      },
     };
   } catch {
     return null;
@@ -226,7 +241,7 @@ export function useCustomWL() {
   );
 
   const addPiece = useCallback(
-    (composerName: string, category: string, title: string): Deck => {
+    (composerName: string, category: string, title: string, relatesTo?: string, period?: string): Deck => {
       const current = readCustomWLStorage();
       const id = `custom-wl-${Date.now()}`;
       const deck: Deck = {
@@ -236,8 +251,23 @@ export function useCustomWL() {
         category,
         type: "Wider Listening",
         elements: [{ element: "Key Features", letter: "WL", features: [] }],
+        relatesTo: relatesTo?.trim() || undefined,
+        period: period?.trim() || undefined,
       };
-      persist({ ...current, pieces: [...current.pieces, deck] });
+      // Auto-register any brand-new tag values into customTags
+      const existingRelatesTo = current.customTags?.relatesTo ?? [];
+      const existingPeriods = current.customTags?.period ?? [];
+      const newCustomTags: CustomTags = {
+        relatesTo: [...existingRelatesTo],
+        period: [...existingPeriods],
+      };
+      if (relatesTo?.trim() && !newCustomTags.relatesTo.includes(relatesTo.trim())) {
+        newCustomTags.relatesTo.push(relatesTo.trim());
+      }
+      if (period?.trim() && !newCustomTags.period.includes(period.trim())) {
+        newCustomTags.period.push(period.trim());
+      }
+      persist({ ...current, pieces: [...current.pieces, deck], customTags: newCustomTags });
       return deck;
     },
     [persist],
@@ -294,6 +324,7 @@ export function useCustomWL() {
   return {
     customComposers: stored.composers,
     customPieces: stored.pieces,
+    customTags: stored.customTags ?? { relatesTo: [], period: [] },
     deletedComposerKeys: new Set(stored.deletedComposers),
     renamedComposerMap: stored.renamedComposers,
     deletedPieceIds: new Set(stored.deletedPieces),

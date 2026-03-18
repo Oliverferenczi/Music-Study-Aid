@@ -5,6 +5,7 @@ import { useCustomWL } from "@/hooks/use-custom-wl";
 import { useStudyState } from "@/hooks/use-study-state";
 import { ChevronRight, Headphones } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { Deck } from "@/data/flashcardData";
 
 const CATEGORIES = [
   "Vocal Music",
@@ -25,6 +26,8 @@ const CATEGORY_DESCRIPTIONS: Record<Category, string> = {
   "New Directions": "Experimental, electronic and avant-garde music",
 };
 
+const PERIOD_ORDER = ["Baroque", "Classical", "Romantic", "20th Century", "Contemporary"];
+
 function pctColor(pct: number) {
   if (pct >= 80) return "text-emerald-600";
   if (pct >= 50) return "text-amber-600";
@@ -38,41 +41,130 @@ function pctBg(pct: number) {
   return "bg-border";
 }
 
+function matchesFilters(deck: Deck, relatesTo: string | null, period: string | null): boolean {
+  if (relatesTo && deck.relatesTo !== relatesTo) return false;
+  if (period && deck.period !== period) return false;
+  return true;
+}
+
+interface FilterTagRowProps {
+  label: string;
+  tags: string[];
+  selected: string | null;
+  onSelect: (tag: string | null) => void;
+}
+
+function FilterTagRow({ label, tags, selected, onSelect }: FilterTagRowProps) {
+  if (tags.length === 0) return null;
+  return (
+    <div className="flex items-start gap-3">
+      <span className="text-[11px] font-semibold text-muted-foreground shrink-0 mt-1 uppercase tracking-wide w-16">
+        {label}
+      </span>
+      <div className="flex flex-wrap gap-1.5">
+        <button
+          onClick={() => onSelect(null)}
+          className={cn(
+            "px-2.5 py-1 rounded-full text-xs font-medium transition-colors",
+            selected === null
+              ? "bg-primary text-primary-foreground"
+              : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+          )}
+        >
+          All
+        </button>
+        {tags.map((tag) => (
+          <button
+            key={tag}
+            onClick={() => onSelect(selected === tag ? null : tag)}
+            className={cn(
+              "px-2.5 py-1 rounded-full text-xs font-medium transition-colors",
+              selected === tag
+                ? "bg-primary text-primary-foreground"
+                : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+            )}
+          >
+            {tag}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function WiderListening() {
   const { getAllDecks } = useEditableData();
   const { getDeckCompleteness } = useStudyState();
-  const { customComposers, isCustomComposer, isCustomPiece } = useCustomWL();
+  const { customComposers, customTags, isCustomComposer, isCustomPiece } = useCustomWL();
 
   const allDecks = getAllDecks().filter((d) => d.type === "Wider Listening");
 
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
   const [selectedComposer, setSelectedComposer] = useState<string | null>(null);
+  const [filterRelatesTo, setFilterRelatesTo] = useState<string | null>(null);
+  const [filterPeriod, setFilterPeriod] = useState<string | null>(null);
+
+  // Derive unique tag values from actual deck data, merged with any user-created tags
+  const dataRelatesTo = [...new Set(allDecks.map((d) => d.relatesTo).filter(Boolean) as string[])].sort();
+  const allRelatesToTags = [...new Set([...dataRelatesTo, ...(customTags?.relatesTo ?? [])])].sort();
+
+  const dataPeriodsSet = new Set(allDecks.map((d) => d.period).filter(Boolean) as string[]);
+  const customPeriodSet = new Set(customTags?.period ?? []);
+  const allPeriodTags = PERIOD_ORDER.filter((p) => dataPeriodsSet.has(p) || customPeriodSet.has(p));
+  // Append any custom periods that aren't in PERIOD_ORDER
+  const extraCustomPeriods = (customTags?.period ?? []).filter((p) => !PERIOD_ORDER.includes(p));
+  const finalPeriodTags = [...allPeriodTags, ...extraCustomPeriods];
+
+  const isFiltering = filterRelatesTo !== null || filterPeriod !== null;
 
   const resetNav = () => {
     setSelectedCategory(null);
     setSelectedComposer(null);
   };
 
+  const filterBar = (
+    <div className="card-panel p-3 space-y-2">
+      <FilterTagRow
+        label="Relates to"
+        tags={allRelatesToTags}
+        selected={filterRelatesTo}
+        onSelect={setFilterRelatesTo}
+      />
+      <FilterTagRow
+        label="Period"
+        tags={finalPeriodTags}
+        selected={filterPeriod}
+        onSelect={setFilterPeriod}
+      />
+    </div>
+  );
+
   // ── Level 1: Category grid ───────────────────────────────────────────
   if (!selectedCategory) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-4">
         <header>
           <h1 className="text-2xl font-display font-bold">Wider Listening</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Comparison pieces for Question 6. Study key features to compare with your set works.
           </p>
         </header>
+
+        {filterBar}
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {CATEGORIES.map((cat) => {
-            const decks = allDecks.filter((d) => d.category === cat);
-            const composers = new Set(decks.map((d) => d.composer)).size;
+            const catDecks = allDecks.filter((d) => d.category === cat);
+            const filteredCatDecks = catDecks.filter((d) => matchesFilters(d, filterRelatesTo, filterPeriod));
+            if (isFiltering && filteredCatDecks.length === 0) return null;
+            const displayDecks = isFiltering ? filteredCatDecks : catDecks;
+            const composers = new Set(displayDecks.map((d) => d.composer)).size;
             const avgPct =
-              decks.length === 0
+              displayDecks.length === 0
                 ? 0
                 : Math.round(
-                    decks.reduce((a, d) => a + getDeckCompleteness(d.id, d.elements.length), 0) /
-                      decks.length
+                    displayDecks.reduce((a, d) => a + getDeckCompleteness(d.id, d.elements.length), 0) /
+                      displayDecks.length
                   );
             return (
               <button
@@ -85,7 +177,7 @@ export default function WiderListening() {
                     {cat}
                   </h3>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    {composers} composer{composers !== 1 ? "s" : ""} · {decks.length} piece{decks.length !== 1 ? "s" : ""}
+                    {composers} composer{composers !== 1 ? "s" : ""} · {displayDecks.length} piece{displayDecks.length !== 1 ? "s" : ""}
                   </p>
                   <div className="flex items-center gap-2 mt-3">
                     <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
@@ -99,6 +191,19 @@ export default function WiderListening() {
             );
           })}
         </div>
+
+        {isFiltering && (
+          <p className="text-xs text-center text-muted-foreground">
+            Showing pieces matching current filters.{" "}
+            <button
+              className="text-primary hover:underline font-medium"
+              onClick={() => { setFilterRelatesTo(null); setFilterPeriod(null); }}
+            >
+              Clear filters
+            </button>
+          </p>
+        )}
+
         <div className="card-panel p-5 bg-muted/30">
           <p className="text-sm text-muted-foreground">
             <span className="font-semibold text-foreground">Tip: </span>
@@ -112,16 +217,24 @@ export default function WiderListening() {
 
   // ── Level 2: Composer list ───────────────────────────────────────────
   const categoryDecks = allDecks.filter((d) => d.category === selectedCategory);
+  const filteredCategoryDecks = categoryDecks.filter((d) => matchesFilters(d, filterRelatesTo, filterPeriod));
+
   const baseComposers = [...new Set(categoryDecks.map((d) => d.composer))];
   const customCatComposers = customComposers.filter((c) => c.category === selectedCategory);
+
   const allComposers = [
     ...baseComposers,
     ...customCatComposers.filter((c) => !baseComposers.includes(c.name)).map((c) => c.name),
   ];
 
+  // When filtering, only show composers with at least one matching piece
+  const visibleComposers = isFiltering
+    ? allComposers.filter((composer) => filteredCategoryDecks.some((d) => d.composer === composer))
+    : allComposers;
+
   if (!selectedComposer) {
     return (
-      <div className="space-y-6 max-w-3xl">
+      <div className="space-y-4 max-w-3xl">
         <nav className="flex items-center gap-1.5 text-sm flex-wrap">
           <button onClick={resetNav} className="text-primary font-medium hover:underline">
             Wider Listening
@@ -133,9 +246,14 @@ export default function WiderListening() {
           <h1 className="text-2xl font-display font-bold">{selectedCategory}</h1>
           <p className="text-sm text-muted-foreground mt-1">{CATEGORY_DESCRIPTIONS[selectedCategory]}</p>
         </header>
+
+        {filterBar}
+
         <div className="space-y-3">
-          {allComposers.map((composer) => {
-            const composerDecks = categoryDecks.filter((d) => d.composer === composer);
+          {visibleComposers.map((composer) => {
+            const composerDecks = (isFiltering ? filteredCategoryDecks : categoryDecks).filter(
+              (d) => d.composer === composer
+            );
             const avgPct =
               composerDecks.length === 0
                 ? 0
@@ -168,6 +286,9 @@ export default function WiderListening() {
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5">
                     {composerDecks.length} piece{composerDecks.length !== 1 ? "s" : ""}
+                    {isFiltering && composerDecks.length !== categoryDecks.filter((d) => d.composer === composer).length
+                      ? ` (${categoryDecks.filter((d) => d.composer === composer).length} total)`
+                      : ""}
                   </p>
                   <div className="flex items-center gap-2 mt-2">
                     <div className="w-24 h-1.5 bg-muted rounded-full overflow-hidden">
@@ -180,9 +301,9 @@ export default function WiderListening() {
               </button>
             );
           })}
-          {allComposers.length === 0 && (
+          {visibleComposers.length === 0 && (
             <p className="text-sm text-muted-foreground text-center py-8">
-              No composers yet. Add one via Edit Cards.
+              {isFiltering ? "No composers match the current filters." : "No composers yet. Add one via Edit Cards."}
             </p>
           )}
         </div>
@@ -191,10 +312,13 @@ export default function WiderListening() {
   }
 
   // ── Level 3: Piece list ──────────────────────────────────────────────
-  const composerDecks = categoryDecks.filter((d) => d.composer === selectedComposer);
+  const allComposerDecks = categoryDecks.filter((d) => d.composer === selectedComposer);
+  const composerDecks = isFiltering
+    ? filteredCategoryDecks.filter((d) => d.composer === selectedComposer)
+    : allComposerDecks;
 
   return (
-    <div className="space-y-6 max-w-3xl">
+    <div className="space-y-4 max-w-3xl">
       <nav className="flex items-center gap-1.5 text-sm flex-wrap">
         <button onClick={resetNav} className="text-primary font-medium hover:underline">
           Wider Listening
@@ -212,6 +336,8 @@ export default function WiderListening() {
         <h1 className="text-2xl font-display font-bold">{selectedComposer}</h1>
         <p className="text-sm text-muted-foreground mt-1">Select a piece to study.</p>
       </header>
+
+      {filterBar}
 
       <div className="space-y-3">
         {composerDecks.map((deck) => {
@@ -232,6 +358,20 @@ export default function WiderListening() {
                       </span>
                     )}
                   </div>
+                  {(deck.relatesTo || deck.period) && (
+                    <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                      {deck.relatesTo && (
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                          {deck.relatesTo}
+                        </span>
+                      )}
+                      {deck.period && (
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                          {deck.period}
+                        </span>
+                      )}
+                    </div>
+                  )}
                   <p className="text-xs text-muted-foreground mt-1">
                     {deck.elements[0]?.features.length ?? 0} feature{(deck.elements[0]?.features.length ?? 0) !== 1 ? "s" : ""}
                   </p>
@@ -249,7 +389,7 @@ export default function WiderListening() {
         })}
         {composerDecks.length === 0 && (
           <p className="text-sm text-muted-foreground text-center py-8">
-            No pieces yet. Add pieces via Edit Cards.
+            {isFiltering ? "No pieces match the current filters." : "No pieces yet. Add pieces via Edit Cards."}
           </p>
         )}
       </div>

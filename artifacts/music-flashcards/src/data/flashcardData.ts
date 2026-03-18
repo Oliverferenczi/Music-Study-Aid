@@ -26,6 +26,8 @@ export interface Deck {
     | "New Directions";
   type: "Set Work" | "Wider Listening";
   elements: ElementData[];
+  relatesTo?: string;
+  period?: string;
 }
 
 export const ELEMENT_COLORS: Record<

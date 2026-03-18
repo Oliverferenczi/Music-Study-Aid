@@ -117,15 +117,18 @@ React + Vite frontend for the A-Level Edexcel Music flashcard app.
   - Dark mode only, glassmorphism design, DM Sans + Outfit fonts
 
 **Key files**:
-- `src/data/flashcardData.ts` — all set works with full DR T SMITH element data
+- `src/data/flashcardData.ts` — all set works with full DR T SMITH element data; `Deck` interface includes optional `relatesTo` and `period` fields
+- `src/data/widerListeningData.ts` — wider listening decks with `relatesTo` (12 composers) and `period` (Baroque–Contemporary) metadata
 - `src/pages/Home.tsx` — countdown timer + daily goals dashboard
 - `src/pages/SetWorks.tsx` — browse all decks by category
 - `src/pages/DeckSetup.tsx` — configure study session (element filter, difficulty)
 - `src/pages/Study.tsx` — flashcard study with AI evaluation and spaced repetition
 - `src/pages/Progress.tsx` — progress dashboard with recharts
-- `src/pages/WiderListening.tsx` — wider listening comparison decks
+- `src/pages/WiderListening.tsx` — wider listening comparison decks with "Relates to" and "Period" filter tag rows; filters persist across all 3 navigation levels (category → composer → piece)
+- `src/pages/Edit.tsx` — full edit UI; add-piece form includes "Relates to" and "Period" inputs with datalist suggestions
 - `src/components/ElementBadge.tsx` — colour-coded DR T SMITH element badges (uses inline styles from `ELEMENT_COLORS`)
 - `src/hooks/use-study-state.ts` — localStorage progress persistence
+- `src/hooks/use-custom-wl.ts` — per-user WL customisations: custom composers/pieces (with relatesTo/period), deleted/renamed overrides, customTags (user-created tag values saved to Supabase)
 
 **DR T SMITH colour scheme** (all use inline styles via `ELEMENT_COLORS`):
 - D (Dynamics) = red/orange | R (Rhythm) = blue | T1 (Tempo) = purple
