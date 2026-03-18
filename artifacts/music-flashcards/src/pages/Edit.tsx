@@ -38,8 +38,10 @@ export default function Edit() {
     customComposers,
     addComposer,
     deleteComposer,
+    renameComposer,
     addPiece,
     deletePiece,
+    renamePiece,
     isCustomComposer,
     isCustomPiece,
   } = useCustomWL();
@@ -53,6 +55,13 @@ export default function Edit() {
   const [openElement, setOpenElement] = useState<string | null>(null);
   const [editing, setEditing] = useState<EditingState | null>(null);
   const [addState, setAddState] = useState<AddState | null>(null);
+  const [renamingPiece, setRenamingPiece] = useState<{ id: string; value: string } | null>(null);
+  const [renamingComposer, setRenamingComposer] = useState<{ id: string; value: string } | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<
+    | { type: "piece"; id: string; label: string }
+    | { type: "composer"; id: string; label: string }
+    | null
+  >(null);
 
   const startEdit = (
     deckId: string,
@@ -224,8 +233,70 @@ export default function Edit() {
             const composerDecks = categoryDecks.filter((d) => d.composer === composer);
             const custom = isCustomComposer(composer, selectedCategory);
             const customComp = customCatComposers.find((c) => c.name === composer);
+            const isRenamingThis = custom && customComp && renamingComposer?.id === customComp.id;
+            const isConfirmingDeleteThis = custom && customComp && confirmDelete?.type === "composer" && confirmDelete.id === customComp.id;
+
+            if (isRenamingThis && renamingComposer) {
+              return (
+                <div key={customComp!.id} className="card-panel p-4 space-y-2 border-primary/30">
+                  <p className="text-xs font-semibold text-muted-foreground">Rename composer</p>
+                  <input
+                    autoFocus
+                    className="w-full border border-border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    value={renamingComposer.value}
+                    onChange={(e) => setRenamingComposer({ ...renamingComposer, value: e.target.value })}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && renamingComposer.value.trim()) {
+                        renameComposer(renamingComposer.id, renamingComposer.value);
+                        if (selectedComposer === composer) setSelectedComposer(renamingComposer.value.trim());
+                        setRenamingComposer(null);
+                      }
+                      if (e.key === "Escape") setRenamingComposer(null);
+                    }}
+                  />
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => {
+                        if (renamingComposer.value.trim()) {
+                          renameComposer(renamingComposer.id, renamingComposer.value);
+                          if (selectedComposer === composer) setSelectedComposer(renamingComposer.value.trim());
+                        }
+                        setRenamingComposer(null);
+                      }}
+                      className="btn-primary text-xs flex items-center gap-1"
+                    >
+                      <Check className="w-3 h-3" /> Save
+                    </button>
+                    <button onClick={() => setRenamingComposer(null)} className="btn-secondary text-xs flex items-center gap-1">
+                      <X className="w-3 h-3" /> Cancel
+                    </button>
+                  </div>
+                </div>
+              );
+            }
+
+            if (isConfirmingDeleteThis && customComp) {
+              return (
+                <div key={customComp.id} className="card-panel p-4 space-y-2 border-red-200 bg-red-50">
+                  <p className="text-sm font-semibold text-destructive">Delete "{composer}" and all their pieces?</p>
+                  <p className="text-xs text-muted-foreground">This cannot be undone.</p>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => { deleteComposer(customComp.id); setConfirmDelete(null); }}
+                      className="text-xs px-3 py-1.5 rounded bg-destructive text-white hover:bg-destructive/90 transition-colors font-medium"
+                    >
+                      Delete
+                    </button>
+                    <button onClick={() => setConfirmDelete(null)} className="btn-secondary text-xs flex items-center gap-1">
+                      <X className="w-3 h-3" /> Cancel
+                    </button>
+                  </div>
+                </div>
+              );
+            }
+
             return (
-              <div key={composer} className="flex items-center gap-2">
+              <div key={customComp?.id ?? composer} className="flex items-center gap-2">
                 <button
                   onClick={() => setSelectedComposer(composer)}
                   className="card-panel card-hover flex-1 text-left p-4 group flex items-center gap-3"
@@ -234,8 +305,29 @@ export default function Edit() {
                     <Headphones className="w-4 h-4 text-muted-foreground" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <p className="font-semibold text-sm group-hover:text-primary transition-colors">{composer}</p>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {custom && customComp ? (
+                        <span
+                          role="button"
+                          tabIndex={0}
+                          title="Click to rename"
+                          className="font-semibold text-sm hover:text-primary hover:underline cursor-text transition-colors"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setRenamingComposer({ id: customComp.id, value: composer });
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.stopPropagation();
+                              setRenamingComposer({ id: customComp.id, value: composer });
+                            }
+                          }}
+                        >
+                          {composer}
+                        </span>
+                      ) : (
+                        <p className="font-semibold text-sm group-hover:text-primary transition-colors">{composer}</p>
+                      )}
                       {custom && (
                         <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary/10 text-primary">My addition</span>
                       )}
@@ -246,10 +338,7 @@ export default function Edit() {
                 </button>
                 {custom && customComp && (
                   <button
-                    onClick={() => {
-                      if (confirm(`Delete ${composer} and all their pieces? This cannot be undone.`))
-                        deleteComposer(customComp.id);
-                    }}
+                    onClick={() => setConfirmDelete({ type: "composer", id: customComp.id, label: composer })}
                     className="p-2 rounded hover:bg-red-50 text-muted-foreground hover:text-destructive transition-colors shrink-0"
                     title="Delete composer"
                   >
@@ -346,18 +435,77 @@ export default function Edit() {
           const shortTitle = deck.title.replace(`${deck.composer} – `, "");
           const isWL = deck.type === "Wider Listening";
           const isCustomDeck = deck.id.startsWith("custom-wl-");
+          const isRenamingThis = isCustomDeck && renamingPiece?.id === deck.id;
+          const isConfirmingDeleteThis = isCustomDeck && confirmDelete?.type === "piece" && confirmDelete.id === deck.id;
+
+          if (isRenamingThis && renamingPiece) {
+            return (
+              <div key={deck.id} className="card-panel p-4 space-y-2 border-primary/30">
+                <p className="text-xs font-semibold text-muted-foreground">Rename piece</p>
+                <input
+                  autoFocus
+                  className="w-full border border-border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  value={renamingPiece.value}
+                  onChange={(e) => setRenamingPiece({ ...renamingPiece, value: e.target.value })}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && renamingPiece.value.trim()) {
+                      renamePiece(renamingPiece.id, renamingPiece.value);
+                      setRenamingPiece(null);
+                    }
+                    if (e.key === "Escape") setRenamingPiece(null);
+                  }}
+                />
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => {
+                      if (renamingPiece.value.trim()) renamePiece(renamingPiece.id, renamingPiece.value);
+                      setRenamingPiece(null);
+                    }}
+                    className="btn-primary text-xs flex items-center gap-1"
+                  >
+                    <Check className="w-3 h-3" /> Save
+                  </button>
+                  <button onClick={() => setRenamingPiece(null)} className="btn-secondary text-xs flex items-center gap-1">
+                    <X className="w-3 h-3" /> Cancel
+                  </button>
+                </div>
+              </div>
+            );
+          }
 
           return (
             <div key={deck.id} className="card-panel overflow-hidden">
               <div className="flex items-center">
                 <button
-                  onClick={() => { setOpenDeck(isOpen ? null : deck.id); setOpenElement(null); setEditing(null); }}
+                  onClick={() => { setOpenDeck(isOpen ? null : deck.id); setOpenElement(null); setEditing(null); setConfirmDelete(null); }}
                   className="flex-1 flex items-center gap-3 p-4 text-left hover:bg-muted/50 transition-colors min-w-0"
                 >
                   {isOpen ? <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />}
                   <div className="flex-1 min-w-0">
                     {!isWL && <p className="text-xs text-muted-foreground">{deck.composer}</p>}
-                    <p className="font-semibold text-sm text-foreground">{shortTitle}</p>
+                    {isCustomDeck ? (
+                      <span
+                        role="button"
+                        tabIndex={0}
+                        title="Click to rename"
+                        className="font-semibold text-sm text-foreground hover:text-primary hover:underline cursor-text transition-colors"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setConfirmDelete(null);
+                          setRenamingPiece({ id: deck.id, value: shortTitle });
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.stopPropagation();
+                            setRenamingPiece({ id: deck.id, value: shortTitle });
+                          }
+                        }}
+                      >
+                        {shortTitle}
+                      </span>
+                    ) : (
+                      <p className="font-semibold text-sm text-foreground">{shortTitle}</p>
+                    )}
                   </div>
                 </button>
                 {!isCustomDeck ? (
@@ -369,7 +517,10 @@ export default function Edit() {
                   </button>
                 ) : (
                   <button
-                    onClick={() => { if (confirm(`Delete "${shortTitle}"? This cannot be undone.`)) { deletePiece(deck.id); setOpenDeck(null); } }}
+                    onClick={() => {
+                      setRenamingPiece(null);
+                      setConfirmDelete({ type: "piece", id: deck.id, label: shortTitle });
+                    }}
                     className="p-2 mr-2 rounded hover:bg-red-50 text-muted-foreground hover:text-destructive transition-colors shrink-0"
                     title="Delete piece"
                   >
@@ -377,6 +528,24 @@ export default function Edit() {
                   </button>
                 )}
               </div>
+
+              {isConfirmingDeleteThis && (
+                <div className="border-t border-red-200 bg-red-50 px-4 py-3 space-y-2">
+                  <p className="text-sm font-semibold text-destructive">Delete "{shortTitle}"?</p>
+                  <p className="text-xs text-muted-foreground">This cannot be undone.</p>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => { deletePiece(deck.id); setConfirmDelete(null); setOpenDeck(null); }}
+                      className="text-xs px-3 py-1.5 rounded bg-destructive text-white hover:bg-destructive/90 transition-colors font-medium"
+                    >
+                      Delete
+                    </button>
+                    <button onClick={() => setConfirmDelete(null)} className="btn-secondary text-xs flex items-center gap-1">
+                      <X className="w-3 h-3" /> Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
 
               {isOpen && (
                 <div className="border-t border-border">

@@ -180,6 +180,48 @@ export function useCustomWL() {
     [persist],
   );
 
+  const renamePiece = useCallback(
+    (deckId: string, newShortTitle: string) => {
+      const current = readCustomWLStorage();
+      persist({
+        ...current,
+        pieces: current.pieces.map((p) =>
+          p.id === deckId
+            ? { ...p, title: `${p.composer} – ${newShortTitle.trim()}` }
+            : p,
+        ),
+      });
+    },
+    [persist],
+  );
+
+  const renameComposer = useCallback(
+    (composerId: string, newName: string) => {
+      const current = readCustomWLStorage();
+      const comp = current.composers.find((c) => c.id === composerId);
+      if (!comp) return;
+      const oldName = comp.name;
+      const trimmed = newName.trim();
+      persist({
+        composers: current.composers.map((c) =>
+          c.id === composerId ? { ...c, name: trimmed } : c,
+        ),
+        pieces: current.pieces.map((p) =>
+          p.composer === oldName && p.category === comp.category
+            ? {
+                ...p,
+                composer: trimmed,
+                title: p.title.startsWith(`${oldName} – `)
+                  ? `${trimmed} – ${p.title.slice(oldName.length + 3)}`
+                  : p.title,
+              }
+            : p,
+        ),
+      });
+    },
+    [persist],
+  );
+
   const isCustomPiece = (id: string) => id.startsWith("custom-wl-");
 
   const isCustomComposer = (name: string, category: string) =>
@@ -190,8 +232,10 @@ export function useCustomWL() {
     customPieces: stored.pieces,
     addComposer,
     deleteComposer,
+    renameComposer,
     addPiece,
     deletePiece,
+    renamePiece,
     isCustomPiece,
     isCustomComposer,
   };
