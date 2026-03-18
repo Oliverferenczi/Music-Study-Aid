@@ -299,6 +299,7 @@ function WiderListeningTab() {
 
   const [filterRelatesTo, setFilterRelatesTo] = useState<string | null>(null);
   const [filterPeriod, setFilterPeriod] = useState<string | null>(null);
+  const [mode, setMode] = useState<StudyMode>("memory");
 
   const dataRelatesTo = [...new Set(allWLDecks.map((d) => d.relatesTo).filter(Boolean) as string[])].sort();
   const allRelatesToTags = [...new Set([...dataRelatesTo, ...(customTags?.relatesTo ?? [])])].sort();
@@ -312,11 +313,39 @@ function WiderListeningTab() {
   const startCategory = (cat: string, decks: Deck[]) => {
     if (decks.length === 0) return;
     const deckIds = decks.map((d) => d.id).join(",");
-    setLocation(`/study-session?decks=${deckIds}&type=wl`);
+    setLocation(`/study-session?decks=${deckIds}&type=wl&mode=${mode}`);
   };
+
+  const WL_MODES: { id: StudyMode; label: string; icon: typeof Shuffle }[] = [
+    { id: "memory", label: "Memory", icon: Shuffle },
+    { id: "linear", label: "Linear", icon: AlignJustify },
+    { id: "spaced", label: "Spaced", icon: Repeat2 },
+  ];
 
   return (
     <div className="space-y-4">
+      {/* Mode selector */}
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-muted-foreground">Choose a mode, then tap a category to begin.</p>
+        <div className="flex items-center gap-1 bg-muted rounded-lg p-1">
+          {WL_MODES.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              onClick={() => setMode(id)}
+              className={cn(
+                "flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium transition-colors",
+                mode === id
+                  ? "bg-white text-primary shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <Icon className="w-3 h-3" />
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Compact filter rows */}
       <div className="card-panel p-3 space-y-1.5">
         <div className="flex items-center gap-2 flex-wrap">

@@ -44,6 +44,8 @@ function buildQueue(
   });
   if (mode !== "linear") {
     items = shuffle(items);
+  } else if (isWL) {
+    items = items.slice().sort((a, b) => a.deck.composer.localeCompare(b.deck.composer));
   }
   return items;
 }
@@ -135,7 +137,7 @@ export default function StudySession() {
   const goNext = (rating: CardRating) => {
     rateCard(deck.id, card.letter, rating);
 
-    if (!isWL && mode === "spaced" && (rating === "nearly" || rating === "notyet")) {
+    if (mode === "spaced" && (rating === "nearly" || rating === "notyet")) {
       const insertAt = Math.min(cardIndex + (rating === "notyet" ? 2 : 4), queue.length);
       const newQueue = [...queue];
       newQueue.splice(insertAt, 0, item);
