@@ -45,7 +45,14 @@ function buildQueue(
   if (mode !== "linear") {
     items = shuffle(items);
   } else if (isWL) {
-    items = items.slice().sort((a, b) => a.deck.composer.localeCompare(b.deck.composer));
+    const seen: string[] = [];
+    const groups: Record<string, QueueItem[]> = {};
+    items.forEach((item) => {
+      const c = item.deck.composer;
+      if (!groups[c]) { groups[c] = []; seen.push(c); }
+      groups[c].push(item);
+    });
+    items = seen.flatMap((c) => groups[c]);
   }
   return items;
 }
