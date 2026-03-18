@@ -612,6 +612,10 @@ export default function Test() {
           <h2 className="text-xl font-display font-bold">Select pieces</h2>
           <p className="text-sm text-muted-foreground mt-1">Choose which pieces to include in this test.</p>
         </header>
+        <div className="flex items-center justify-between">
+          <span className="text-sm text-muted-foreground">{filteredDecks.length} piece{filteredDecks.length !== 1 ? "s" : ""} available</span>
+          <button onClick={() => setSelectedDeckIds(filteredDecks.map((d) => d.id))} className="btn-secondary text-xs">Select all</button>
+        </div>
         <div className="space-y-2">
           {filteredDecks.map((deck) => {
             const shortTitle = deck.title.replace(`${deck.composer} – `, "");
@@ -628,7 +632,6 @@ export default function Test() {
           })}
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={() => setSelectedDeckIds(filteredDecks.map((d) => d.id))} className="btn-secondary text-xs">Select all</button>
           <button
             onClick={() => {
               if (section === "Wider Listening") {

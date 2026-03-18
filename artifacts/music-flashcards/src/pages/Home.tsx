@@ -2,7 +2,20 @@ import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { flashcardData } from "@/data/flashcardData";
 import { useStudyState } from "@/hooks/use-study-state";
-import { BookOpen, FlaskConical, BarChart2, Clock, Flame, Target, ChevronRight, Headphones } from "lucide-react";
+import { useStudyTime } from "@/hooks/use-study-time";
+import {
+  BookOpen,
+  FlaskConical,
+  BarChart2,
+  Clock,
+  Flame,
+  Target,
+  ChevronRight,
+  Headphones,
+  Layers,
+  Timer,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 
 function getTimeLeftFor(target: Date) {
   const now = new Date();
@@ -35,6 +48,7 @@ export default function Home() {
   const [timeLeft, setTimeLeft] = useState(getTimeLeftFor(EXAM_DATE));
   const [compLeft, setCompLeft] = useState(getTimeLeftFor(COMP_DATE));
   const { getDeckStats, getDeckCompleteness } = useStudyState();
+  const { todayMinutes, dailyGoalMinutes } = useStudyTime();
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -44,12 +58,10 @@ export default function Home() {
     return () => clearInterval(id);
   }, []);
 
-  // Overall stats (set works only for the dashboard stats)
   const setWorksDecks = flashcardData.filter((d) => d.type === "Set Work");
   let totalElements = 0;
   let confidentCount = 0;
   let nearlyCount = 0;
-  let notyetCount = 0;
   let unseenCount = 0;
 
   setWorksDecks.forEach((deck) => {
@@ -58,7 +70,6 @@ export default function Home() {
     const s = getDeckStats(deck.id, n);
     confidentCount += s.confident;
     nearlyCount += s.nearly;
-    notyetCount += s.notyet;
     unseenCount += s.unseen;
   });
 
@@ -73,7 +84,6 @@ export default function Home() {
   else if (urgencyDays < 30) { urgencyMsg = "Getting close. Prioritise your weakest works."; urgencyColor = "text-warning"; }
   else { urgencyMsg = "Good time to build strong foundations."; urgencyColor = "text-success"; }
 
-  // Category completeness summary (set works only)
   const categories = [
     "Vocal Music", "Instrumental Music", "Music for Film",
     "Popular Music & Jazz", "Fusions", "New Directions"
@@ -91,6 +101,15 @@ export default function Home() {
     return { cat, pct, totalEl };
   });
 
+  // Daily recommendation
+  const remaining = totalElements - confidentCount;
+  const daysLeft = Math.max(urgencyDays, 1);
+  const elementsPerDay = Math.ceil(remaining / daysLeft);
+  const recommendedMinutes = elementsPerDay * 3;
+
+  // Daily goal progress
+  const goalPct = dailyGoalMinutes > 0 ? Math.min(100, Math.round((todayMinutes / dailyGoalMinutes) * 100)) : 0;
+
   return (
     <div className="space-y-8">
       {/* Header */}
@@ -101,7 +120,6 @@ export default function Home() {
 
       {/* Countdowns */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {/* Composition / Performance / Remix deadline */}
         <div className="card-panel p-5">
           <div className="flex items-center justify-between mb-3">
             <div>
@@ -124,7 +142,6 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Written Exam */}
         <div className="card-panel p-5">
           <div className="flex items-center justify-between mb-3">
             <div>
@@ -149,11 +166,59 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Quick actions — 2×2 grid on mobile, 4 columns on larger screens */}
+      {/* Daily goal + recommendation */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="card-panel p-4 space-y-3">
+          <div className="flex items-center gap-2">
+            <Timer className="w-4 h-4 text-primary" />
+            <span className="section-label">Today's Study Goal</span>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className={cn("text-2xl font-display font-bold", goalPct >= 100 ? "text-emerald-600" : "text-foreground")}>
+              {todayMinutes} <span className="text-sm font-normal text-muted-foreground">/ {dailyGoalMinutes} min</span>
+            </span>
+            {goalPct >= 100 && (
+              <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+                Done
+              </span>
+            )}
+          </div>
+          <div className="h-2 bg-muted rounded-full overflow-hidden">
+            <div
+              className={cn("h-full rounded-full transition-all duration-700", goalPct >= 100 ? "bg-emerald-500" : "bg-primary")}
+              style={{ width: `${goalPct}%` }}
+            />
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {goalPct >= 100
+              ? "Goal complete! Keep going."
+              : goalPct >= 50
+              ? `${dailyGoalMinutes - todayMinutes} min left to hit today's goal.`
+              : `Study ${dailyGoalMinutes - todayMinutes} more min to reach your goal.`}
+          </p>
+        </div>
+
+        <div className="card-panel p-4 space-y-3">
+          <div className="flex items-center gap-2">
+            <Target className="w-4 h-4 text-amber-600" />
+            <span className="section-label">Daily Recommendation</span>
+          </div>
+          <p className="text-2xl font-display font-bold">
+            ~{recommendedMinutes} <span className="text-sm font-normal text-muted-foreground">min / day</span>
+          </p>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            {remaining} element{remaining !== 1 ? "s" : ""} left to master across{" "}
+            {urgencyDays} days — aim for roughly{" "}
+            <strong className="text-foreground">{elementsPerDay} element{elementsPerDay !== 1 ? "s" : ""} per day</strong>.
+          </p>
+        </div>
+      </div>
+
+      {/* Quick actions */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Link href="/set-works" className="card-panel card-hover p-5 group flex items-start gap-3">
+        <Link href="/flashcards" className="card-panel card-hover p-5 group flex items-start gap-3">
           <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/20 transition-colors">
-            <BookOpen className="w-4 h-4 text-primary" />
+            <Layers className="w-4 h-4 text-primary" />
           </div>
           <div className="flex-1 min-w-0">
             <h3 className="font-semibold text-foreground text-sm">Set Works</h3>
@@ -162,7 +227,7 @@ export default function Home() {
           <ChevronRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary transition-colors mt-0.5 shrink-0" />
         </Link>
 
-        <Link href="/wider-listening" className="card-panel card-hover p-5 group flex items-start gap-3">
+        <Link href="/flashcards?tab=wl" className="card-panel card-hover p-5 group flex items-start gap-3">
           <div className="w-9 h-9 rounded-lg bg-violet-50 flex items-center justify-center shrink-0 group-hover:bg-violet-100 transition-colors">
             <Headphones className="w-4 h-4 text-violet-600" />
           </div>

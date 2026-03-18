@@ -7,11 +7,11 @@ import NotFound from "@/pages/not-found";
 
 import { Shell } from "@/components/layout/Shell";
 import Home from "@/pages/Home";
-import SetWorks from "@/pages/SetWorks";
+import Flashcards from "@/pages/Flashcards";
 import DeckSetup from "@/pages/DeckSetup";
 import Study from "@/pages/Study";
+import StudySession from "@/pages/StudySession";
 import Progress from "@/pages/Progress";
-import WiderListening from "@/pages/WiderListening";
 import Edit from "@/pages/Edit";
 import Test from "@/pages/Test";
 import Resources from "@/pages/Resources";
@@ -23,11 +23,11 @@ function Router() {
     <Shell>
       <Switch>
         <Route path="/" component={Home} />
-        <Route path="/set-works" component={SetWorks} />
+        <Route path="/flashcards" component={Flashcards} />
+        <Route path="/study-session" component={StudySession} />
         <Route path="/decks/:id" component={DeckSetup} />
         <Route path="/study/:id" component={Study} />
         <Route path="/progress" component={Progress} />
-        <Route path="/wider-listening" component={WiderListening} />
         <Route path="/edit" component={Edit} />
         <Route path="/resources" component={Resources} />
         <Route path="/test" component={Test} />

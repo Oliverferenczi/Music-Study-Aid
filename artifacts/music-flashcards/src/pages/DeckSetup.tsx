@@ -47,7 +47,7 @@ export default function DeckSetup() {
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       {/* Breadcrumb */}
-      <button onClick={() => setLocation(-1 as any)} className="text-sm text-primary hover:underline font-medium flex items-center gap-1">
+      <button onClick={() => setLocation(isWL ? "/flashcards?tab=wl" : "/flashcards")} className="text-sm text-primary hover:underline font-medium flex items-center gap-1">
         Back
       </button>
 

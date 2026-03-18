@@ -4,13 +4,12 @@ import {
   BookOpen,
   Home,
   BarChart2,
-  PenLine,
   FlaskConical,
   LogIn,
   LogOut,
   User,
-  Headphones,
   Library,
+  Layers,
 } from "lucide-react";
 import { useAppAuth } from "@/contexts/AuthContext";
 
@@ -27,12 +26,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const navItems = [
     { href: "/", label: "Home", icon: Home },
     { href: "/resources", label: "Resources", icon: Library },
-    { href: "/set-works", label: "Set Works", icon: BookOpen },
-    { href: "/wider-listening", label: "Wider Listening", icon: Headphones },
+    { href: "/flashcards", label: "Flashcards", icon: Layers },
     { href: "/test", label: "Test Mode", icon: FlaskConical },
     { href: "/progress", label: "Progress", icon: BarChart2 },
-    { href: "/edit", label: "Edit Cards", icon: PenLine },
   ];
+
+  const isFlashcardsActive =
+    location.startsWith("/flashcards") ||
+    location.startsWith("/study-session") ||
+    location.startsWith("/decks") ||
+    location.startsWith("/study");
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col md:flex-row overflow-hidden">
@@ -41,6 +44,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <ul className="flex items-center justify-around p-2 min-w-min">
           {navItems.map((item) => {
             const isActive =
+              (item.href === "/flashcards" ? isFlashcardsActive : false) ||
               location === item.href ||
               (item.href !== "/" && location.startsWith(item.href));
             return (
@@ -84,6 +88,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <ul className="space-y-0.5">
             {navItems.map((item) => {
               const isActive =
+                (item.href === "/flashcards" ? isFlashcardsActive : false) ||
                 location === item.href ||
                 (item.href !== "/" && location.startsWith(item.href));
               return (
