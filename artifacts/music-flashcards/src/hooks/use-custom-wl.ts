@@ -15,14 +15,37 @@ export interface CustomComposer {
 export interface CustomWLStorage {
   composers: CustomComposer[];
   pieces: Deck[];
+  deletedComposers: string[];
+  renamedComposers: Record<string, string>;
+  deletedPieces: string[];
+  renamedPieces: Record<string, string>;
 }
+
+const EMPTY_STORAGE: CustomWLStorage = {
+  composers: [],
+  pieces: [],
+  deletedComposers: [],
+  renamedComposers: {},
+  deletedPieces: [],
+  renamedPieces: {},
+};
 
 export function readCustomWLStorage(): CustomWLStorage {
   try {
     const raw = localStorage.getItem(CUSTOM_WL_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        composers: parsed.composers ?? [],
+        pieces: parsed.pieces ?? [],
+        deletedComposers: parsed.deletedComposers ?? [],
+        renamedComposers: parsed.renamedComposers ?? {},
+        deletedPieces: parsed.deletedPieces ?? [],
+        renamedPieces: parsed.renamedPieces ?? {},
+      };
+    }
   } catch {}
-  return { composers: [], pieces: [] };
+  return { ...EMPTY_STORAGE };
 }
 
 export function writeCustomWLStorage(data: CustomWLStorage) {
@@ -42,7 +65,15 @@ async function fetchSupabaseCustomWL(): Promise<CustomWLStorage | null> {
       .eq("user_id", user.id)
       .eq("edit_key", "custom-wl-data");
     if (error || !data || data.length === 0) return null;
-    return JSON.parse(data[0].content);
+    const parsed = JSON.parse(data[0].content);
+    return {
+      composers: parsed.composers ?? [],
+      pieces: parsed.pieces ?? [],
+      deletedComposers: parsed.deletedComposers ?? [],
+      renamedComposers: parsed.renamedComposers ?? {},
+      deletedPieces: parsed.deletedPieces ?? [],
+      renamedPieces: parsed.renamedPieces ?? {},
+    };
   } catch {
     return null;
   }
@@ -66,13 +97,8 @@ async function saveSupabaseCustomWL(data: CustomWLStorage): Promise<void> {
   } catch {}
 }
 
-function mergeById<T extends { id: string }>(local: T[], server: T[]): T[] {
-  const map = new Map<string, T>();
-  server.forEach((item) => map.set(item.id, item));
-  local.forEach((item) => {
-    if (!map.has(item.id)) map.set(item.id, item);
-  });
-  return [...map.values()];
+function composerKey(name: string, category: string): string {
+  return `${name}::${category}`;
 }
 
 export function useCustomWL() {
@@ -92,13 +118,11 @@ export function useCustomWL() {
     if (authLoading) return;
 
     if (!isAuthenticated) {
-      // Logged out — clear so next user starts clean
-      writeCustomWLStorage({ composers: [], pieces: [] });
-      setStored({ composers: [], pieces: [] });
+      writeCustomWLStorage({ ...EMPTY_STORAGE });
+      setStored({ ...EMPTY_STORAGE });
       return;
     }
 
-    // Logged in — Supabase is source of truth
     fetchSupabaseCustomWL().then((server) => {
       if (server) {
         writeCustomWLStorage(server);
@@ -115,7 +139,7 @@ export function useCustomWL() {
         if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
         saveTimeoutRef.current = setTimeout(
           () => saveSupabaseCustomWL(next),
-          2000,
+          1500,
         );
       }
     },
@@ -137,16 +161,66 @@ export function useCustomWL() {
   );
 
   const deleteComposer = useCallback(
-    (composerId: string) => {
+    (originalName: string, category: string) => {
       const current = readCustomWLStorage();
-      const comp = current.composers.find((c) => c.id === composerId);
-      if (!comp) return;
-      persist({
-        composers: current.composers.filter((c) => c.id !== composerId),
-        pieces: current.pieces.filter(
-          (p) => !(p.composer === comp.name && p.category === comp.category),
-        ),
-      });
+      const customComp = current.composers.find(
+        (c) => c.name === originalName && c.category === category,
+      );
+
+      if (customComp) {
+        persist({
+          ...current,
+          composers: current.composers.filter((c) => c.id !== customComp.id),
+          pieces: current.pieces.filter(
+            (p) => !(p.composer === originalName && p.category === category),
+          ),
+        });
+      } else {
+        const key = composerKey(originalName, category);
+        persist({
+          ...current,
+          deletedComposers: current.deletedComposers.includes(key)
+            ? current.deletedComposers
+            : [...current.deletedComposers, key],
+        });
+      }
+    },
+    [persist],
+  );
+
+  const renameComposer = useCallback(
+    (originalName: string, category: string, newName: string) => {
+      const current = readCustomWLStorage();
+      const trimmed = newName.trim();
+      const customComp = current.composers.find(
+        (c) => c.name === originalName && c.category === category,
+      );
+
+      if (customComp) {
+        persist({
+          ...current,
+          composers: current.composers.map((c) =>
+            c.id === customComp.id ? { ...c, name: trimmed } : c,
+          ),
+          pieces: current.pieces.map((p) =>
+            p.composer === originalName && p.category === category
+              ? {
+                  ...p,
+                  composer: trimmed,
+                  title: p.title.startsWith(`${originalName} – `)
+                    ? `${trimmed} – ${p.title.slice(originalName.length + 3)}`
+                    : p.title,
+                }
+              : p,
+          ),
+        });
+      } else {
+        const key = composerKey(originalName, category);
+        persist({
+          ...current,
+          renamedComposers: { ...current.renamedComposers, [key]: trimmed },
+        });
+      }
     },
     [persist],
   );
@@ -172,10 +246,19 @@ export function useCustomWL() {
   const deletePiece = useCallback(
     (deckId: string) => {
       const current = readCustomWLStorage();
-      persist({
-        ...current,
-        pieces: current.pieces.filter((p) => p.id !== deckId),
-      });
+      if (deckId.startsWith("custom-wl-")) {
+        persist({
+          ...current,
+          pieces: current.pieces.filter((p) => p.id !== deckId),
+        });
+      } else {
+        persist({
+          ...current,
+          deletedPieces: current.deletedPieces.includes(deckId)
+            ? current.deletedPieces
+            : [...current.deletedPieces, deckId],
+        });
+      }
     },
     [persist],
   );
@@ -183,41 +266,22 @@ export function useCustomWL() {
   const renamePiece = useCallback(
     (deckId: string, newShortTitle: string) => {
       const current = readCustomWLStorage();
-      persist({
-        ...current,
-        pieces: current.pieces.map((p) =>
-          p.id === deckId
-            ? { ...p, title: `${p.composer} – ${newShortTitle.trim()}` }
-            : p,
-        ),
-      });
-    },
-    [persist],
-  );
-
-  const renameComposer = useCallback(
-    (composerId: string, newName: string) => {
-      const current = readCustomWLStorage();
-      const comp = current.composers.find((c) => c.id === composerId);
-      if (!comp) return;
-      const oldName = comp.name;
-      const trimmed = newName.trim();
-      persist({
-        composers: current.composers.map((c) =>
-          c.id === composerId ? { ...c, name: trimmed } : c,
-        ),
-        pieces: current.pieces.map((p) =>
-          p.composer === oldName && p.category === comp.category
-            ? {
-                ...p,
-                composer: trimmed,
-                title: p.title.startsWith(`${oldName} – `)
-                  ? `${trimmed} – ${p.title.slice(oldName.length + 3)}`
-                  : p.title,
-              }
-            : p,
-        ),
-      });
+      const trimmed = newShortTitle.trim();
+      if (deckId.startsWith("custom-wl-")) {
+        persist({
+          ...current,
+          pieces: current.pieces.map((p) =>
+            p.id === deckId
+              ? { ...p, title: `${p.composer} – ${trimmed}` }
+              : p,
+          ),
+        });
+      } else {
+        persist({
+          ...current,
+          renamedPieces: { ...current.renamedPieces, [deckId]: trimmed },
+        });
+      }
     },
     [persist],
   );
@@ -230,6 +294,10 @@ export function useCustomWL() {
   return {
     customComposers: stored.composers,
     customPieces: stored.pieces,
+    deletedComposerKeys: new Set(stored.deletedComposers),
+    renamedComposerMap: stored.renamedComposers,
+    deletedPieceIds: new Set(stored.deletedPieces),
+    renamedPieceMap: stored.renamedPieces,
     addComposer,
     deleteComposer,
     renameComposer,

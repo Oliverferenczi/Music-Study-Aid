@@ -5,7 +5,6 @@ import {
   PenLine, Plus, Trash2, RotateCcw, ChevronDown, ChevronRight,
   Check, X, BookOpen, Headphones, Users,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 const CATEGORIES = [
   "Vocal Music",
@@ -36,30 +35,33 @@ export default function Edit() {
   const { getAllDecks, updateFeatureText, addFeature, deleteFeature, resetDeck } = useEditableData();
   const {
     customComposers,
+    deletedComposerKeys,
+    renamedComposerMap,
+    deletedPieceIds,
+    renamedPieceMap,
     addComposer,
     deleteComposer,
     renameComposer,
     addPiece,
     deletePiece,
     renamePiece,
-    isCustomComposer,
-    isCustomPiece,
   } = useCustomWL();
 
   const allDecks = getAllDecks();
 
   const [section, setSection] = useState<"Set Work" | "Wider Listening" | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
+  // Stores the *original* composer name (used to filter pieces). Display name is derived via renamedComposerMap.
   const [selectedComposer, setSelectedComposer] = useState<string | null>(null);
   const [openDeck, setOpenDeck] = useState<string | null>(null);
   const [openElement, setOpenElement] = useState<string | null>(null);
   const [editing, setEditing] = useState<EditingState | null>(null);
   const [addState, setAddState] = useState<AddState | null>(null);
   const [renamingPiece, setRenamingPiece] = useState<{ id: string; value: string } | null>(null);
-  const [renamingComposer, setRenamingComposer] = useState<{ id: string; value: string } | null>(null);
+  const [renamingComposer, setRenamingComposer] = useState<{ originalName: string; value: string } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<
     | { type: "piece"; id: string; label: string }
-    | { type: "composer"; id: string; label: string }
+    | { type: "composer"; originalName: string; label: string }
     | null
   >(null);
 
@@ -89,15 +91,6 @@ export default function Edit() {
 
   const cancelEdit = () => setEditing(null);
 
-  const resetAll = () => {
-    setSelectedCategory(null);
-    setSelectedComposer(null);
-    setOpenDeck(null);
-    setOpenElement(null);
-    setEditing(null);
-    setAddState(null);
-  };
-
   const goBack = () => {
     if (selectedComposer) {
       setSelectedComposer(null);
@@ -105,9 +98,14 @@ export default function Edit() {
       setOpenElement(null);
       setEditing(null);
       setAddState(null);
+      setRenamingPiece(null);
+      setRenamingComposer(null);
+      setConfirmDelete(null);
     } else if (selectedCategory) {
       setSelectedCategory(null);
       setAddState(null);
+      setRenamingComposer(null);
+      setConfirmDelete(null);
     } else {
       setSection(null);
     }
@@ -207,12 +205,33 @@ export default function Edit() {
 
   // ── Step 2 (WL only): Composer list ────────────────────────────────
   if (section === "Wider Listening" && !selectedComposer) {
-    const baseComposers = [...new Set(categoryDecks.map((d) => d.composer))];
+    const baseComposerNames = [...new Set(categoryDecks.map((d) => d.composer))];
     const customCatComposers = customComposers.filter((c) => c.category === selectedCategory);
-    const allComposers = [
-      ...baseComposers,
-      ...customCatComposers.filter((c) => !baseComposers.includes(c.name)).map((c) => c.name),
-    ];
+
+    // Build unified list: default composers (filtered + renamed) + custom-only composers
+    interface ComposerItem {
+      originalName: string;
+      displayName: string;
+      isCustom: boolean;
+    }
+
+    const baseItems: ComposerItem[] = baseComposerNames
+      .filter((name) => !deletedComposerKeys.has(`${name}::${selectedCategory}`))
+      .map((name) => ({
+        originalName: name,
+        displayName: renamedComposerMap[`${name}::${selectedCategory}`] ?? name,
+        isCustom: false,
+      }));
+
+    const customOnlyItems: ComposerItem[] = customCatComposers
+      .filter((c) => !baseComposerNames.includes(c.name))
+      .map((c) => ({
+        originalName: c.name,
+        displayName: c.name,
+        isCustom: true,
+      }));
+
+    const allComposerItems: ComposerItem[] = [...baseItems, ...customOnlyItems];
 
     return (
       <div className="space-y-6 max-w-3xl">
@@ -229,16 +248,16 @@ export default function Edit() {
         </header>
 
         <div className="space-y-2">
-          {allComposers.map((composer) => {
-            const composerDecks = categoryDecks.filter((d) => d.composer === composer);
-            const custom = isCustomComposer(composer, selectedCategory);
-            const customComp = customCatComposers.find((c) => c.name === composer);
-            const isRenamingThis = custom && customComp && renamingComposer?.id === customComp.id;
-            const isConfirmingDeleteThis = custom && customComp && confirmDelete?.type === "composer" && confirmDelete.id === customComp.id;
+          {allComposerItems.map(({ originalName, displayName, isCustom }) => {
+            const composerDecks = categoryDecks.filter((d) => d.composer === originalName);
+            const pieceCount = composerDecks.filter((d) => !deletedPieceIds.has(d.id)).length;
+            const isRenamingThis = renamingComposer?.originalName === originalName;
+            const isConfirmingDeleteThis =
+              confirmDelete?.type === "composer" && confirmDelete.originalName === originalName;
 
             if (isRenamingThis && renamingComposer) {
               return (
-                <div key={customComp!.id} className="card-panel p-4 space-y-2 border-primary/30">
+                <div key={originalName} className="card-panel p-4 space-y-2 border-primary/30">
                   <p className="text-xs font-semibold text-muted-foreground">Rename composer</p>
                   <input
                     autoFocus
@@ -247,8 +266,7 @@ export default function Edit() {
                     onChange={(e) => setRenamingComposer({ ...renamingComposer, value: e.target.value })}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" && renamingComposer.value.trim()) {
-                        renameComposer(renamingComposer.id, renamingComposer.value);
-                        if (selectedComposer === composer) setSelectedComposer(renamingComposer.value.trim());
+                        renameComposer(originalName, selectedCategory, renamingComposer.value);
                         setRenamingComposer(null);
                       }
                       if (e.key === "Escape") setRenamingComposer(null);
@@ -258,8 +276,7 @@ export default function Edit() {
                     <button
                       onClick={() => {
                         if (renamingComposer.value.trim()) {
-                          renameComposer(renamingComposer.id, renamingComposer.value);
-                          if (selectedComposer === composer) setSelectedComposer(renamingComposer.value.trim());
+                          renameComposer(originalName, selectedCategory, renamingComposer.value);
                         }
                         setRenamingComposer(null);
                       }}
@@ -275,14 +292,17 @@ export default function Edit() {
               );
             }
 
-            if (isConfirmingDeleteThis && customComp) {
+            if (isConfirmingDeleteThis) {
               return (
-                <div key={customComp.id} className="card-panel p-4 space-y-2 border-red-200 bg-red-50">
-                  <p className="text-sm font-semibold text-destructive">Delete "{composer}" and all their pieces?</p>
+                <div key={originalName} className="card-panel p-4 space-y-2 border-red-200 bg-red-50">
+                  <p className="text-sm font-semibold text-destructive">Delete "{displayName}" and all their pieces?</p>
                   <p className="text-xs text-muted-foreground">This cannot be undone.</p>
                   <div className="flex gap-2">
                     <button
-                      onClick={() => { deleteComposer(customComp.id); setConfirmDelete(null); }}
+                      onClick={() => {
+                        deleteComposer(originalName, selectedCategory);
+                        setConfirmDelete(null);
+                      }}
                       className="text-xs px-3 py-1.5 rounded bg-destructive text-white hover:bg-destructive/90 transition-colors font-medium"
                     >
                       Delete
@@ -296,9 +316,9 @@ export default function Edit() {
             }
 
             return (
-              <div key={customComp?.id ?? composer} className="flex items-center gap-2">
+              <div key={originalName} className="flex items-center gap-2">
                 <button
-                  onClick={() => setSelectedComposer(composer)}
+                  onClick={() => setSelectedComposer(originalName)}
                   className="card-panel card-hover flex-1 text-left p-4 group flex items-center gap-3"
                 >
                   <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center shrink-0">
@@ -306,45 +326,43 @@ export default function Edit() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      {custom && customComp ? (
-                        <span
-                          role="button"
-                          tabIndex={0}
-                          title="Click to rename"
-                          className="font-semibold text-sm hover:text-primary hover:underline cursor-text transition-colors"
-                          onClick={(e) => {
+                      <span
+                        role="button"
+                        tabIndex={0}
+                        title="Click to rename"
+                        className="font-semibold text-sm hover:text-primary hover:underline cursor-text transition-colors"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setConfirmDelete(null);
+                          setRenamingComposer({ originalName, value: displayName });
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
                             e.stopPropagation();
-                            setRenamingComposer({ id: customComp.id, value: composer });
-                          }}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.stopPropagation();
-                              setRenamingComposer({ id: customComp.id, value: composer });
-                            }
-                          }}
-                        >
-                          {composer}
-                        </span>
-                      ) : (
-                        <p className="font-semibold text-sm group-hover:text-primary transition-colors">{composer}</p>
-                      )}
-                      {custom && (
+                            setRenamingComposer({ originalName, value: displayName });
+                          }
+                        }}
+                      >
+                        {displayName}
+                      </span>
+                      {isCustom && (
                         <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary/10 text-primary">My addition</span>
                       )}
                     </div>
-                    <p className="text-xs text-muted-foreground">{composerDecks.length} piece{composerDecks.length !== 1 ? "s" : ""}</p>
+                    <p className="text-xs text-muted-foreground">{pieceCount} piece{pieceCount !== 1 ? "s" : ""}</p>
                   </div>
                   <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0 group-hover:text-primary transition-colors" />
                 </button>
-                {custom && customComp && (
-                  <button
-                    onClick={() => setConfirmDelete({ type: "composer", id: customComp.id, label: composer })}
-                    className="p-2 rounded hover:bg-red-50 text-muted-foreground hover:text-destructive transition-colors shrink-0"
-                    title="Delete composer"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                )}
+                <button
+                  onClick={() => {
+                    setRenamingComposer(null);
+                    setConfirmDelete({ type: "composer", originalName, label: displayName });
+                  }}
+                  className="p-2 rounded hover:bg-red-50 text-muted-foreground hover:text-destructive transition-colors shrink-0"
+                  title="Delete composer"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
               </div>
             );
           })}
@@ -393,9 +411,16 @@ export default function Edit() {
   }
 
   // ── Step 2 (Set Works) / Step 3 (WL): Deck list ─────────────────────
-  const displayDecks = section === "Wider Listening" && selectedComposer
+  const composerDisplayName = selectedComposer
+    ? (renamedComposerMap[`${selectedComposer}::${selectedCategory}`] ?? selectedComposer)
+    : null;
+
+  const rawDecks = section === "Wider Listening" && selectedComposer
     ? categoryDecks.filter((d) => d.composer === selectedComposer)
     : categoryDecks;
+
+  // Filter out user-deleted default pieces
+  const displayDecks = rawDecks.filter((d) => !deletedPieceIds.has(d.id));
 
   const breadcrumb = section === "Wider Listening" && selectedComposer ? (
     <nav className="flex items-center gap-1.5 text-sm flex-wrap">
@@ -405,7 +430,7 @@ export default function Edit() {
       <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
       <button onClick={() => setSelectedComposer(null)} className="text-primary font-medium hover:underline">{selectedCategory}</button>
       <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
-      <span className="font-medium">{selectedComposer}</span>
+      <span className="font-medium">{composerDisplayName}</span>
     </nav>
   ) : (
     <nav className="flex items-center gap-1.5 text-sm flex-wrap">
@@ -425,18 +450,22 @@ export default function Edit() {
       <header>
         <p className="section-label">{section === "Set Work" ? "Set Works" : "Wider Listening"}</p>
         <h1 className="text-2xl font-display font-bold">
-          {section === "Wider Listening" && selectedComposer ? selectedComposer : selectedCategory}
+          {section === "Wider Listening" && composerDisplayName ? composerDisplayName : selectedCategory}
         </h1>
       </header>
 
       <div className="space-y-2">
         {displayDecks.map((deck) => {
           const isOpen = openDeck === deck.id;
-          const shortTitle = deck.title.replace(`${deck.composer} – `, "");
           const isWL = deck.type === "Wider Listening";
           const isCustomDeck = deck.id.startsWith("custom-wl-");
-          const isRenamingThis = isCustomDeck && renamingPiece?.id === deck.id;
-          const isConfirmingDeleteThis = isCustomDeck && confirmDelete?.type === "piece" && confirmDelete.id === deck.id;
+
+          // Apply rename override for both custom and default pieces
+          const baseShortTitle = deck.title.replace(`${deck.composer} – `, "");
+          const shortTitle = renamedPieceMap[deck.id] ?? baseShortTitle;
+
+          const isRenamingThis = renamingPiece?.id === deck.id;
+          const isConfirmingDeleteThis = confirmDelete?.type === "piece" && confirmDelete.id === deck.id;
 
           if (isRenamingThis && renamingPiece) {
             return (
@@ -477,56 +506,69 @@ export default function Edit() {
             <div key={deck.id} className="card-panel overflow-hidden">
               <div className="flex items-center">
                 <button
-                  onClick={() => { setOpenDeck(isOpen ? null : deck.id); setOpenElement(null); setEditing(null); setConfirmDelete(null); }}
+                  onClick={() => {
+                    setOpenDeck(isOpen ? null : deck.id);
+                    setOpenElement(null);
+                    setEditing(null);
+                    setConfirmDelete(null);
+                  }}
                   className="flex-1 flex items-center gap-3 p-4 text-left hover:bg-muted/50 transition-colors min-w-0"
                 >
-                  {isOpen ? <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />}
+                  {isOpen ? (
+                    <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
+                  ) : (
+                    <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+                  )}
                   <div className="flex-1 min-w-0">
                     {!isWL && <p className="text-xs text-muted-foreground">{deck.composer}</p>}
-                    {isCustomDeck ? (
-                      <span
-                        role="button"
-                        tabIndex={0}
-                        title="Click to rename"
-                        className="font-semibold text-sm text-foreground hover:text-primary hover:underline cursor-text transition-colors"
-                        onClick={(e) => {
+                    <span
+                      role="button"
+                      tabIndex={0}
+                      title="Click to rename"
+                      className="font-semibold text-sm text-foreground hover:text-primary hover:underline cursor-text transition-colors"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setConfirmDelete(null);
+                        setRenamingPiece({ id: deck.id, value: shortTitle });
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
                           e.stopPropagation();
-                          setConfirmDelete(null);
                           setRenamingPiece({ id: deck.id, value: shortTitle });
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.stopPropagation();
-                            setRenamingPiece({ id: deck.id, value: shortTitle });
-                          }
-                        }}
-                      >
-                        {shortTitle}
-                      </span>
-                    ) : (
-                      <p className="font-semibold text-sm text-foreground">{shortTitle}</p>
-                    )}
+                        }
+                      }}
+                    >
+                      {shortTitle}
+                    </span>
                   </div>
                 </button>
-                {!isCustomDeck ? (
-                  <button
-                    onClick={() => { if (confirm(`Reset "${shortTitle}" to original data?`)) { resetDeck(deck.id); setOpenDeck(null); } }}
-                    className="text-xs text-muted-foreground hover:text-destructive flex items-center gap-1 transition-colors px-3 py-2 rounded hover:bg-red-50 shrink-0 mr-2"
-                  >
-                    <RotateCcw className="w-3 h-3" /> Reset
-                  </button>
-                ) : (
+
+                <div className="flex items-center gap-1 mr-2 shrink-0">
+                  {!isCustomDeck && (
+                    <button
+                      onClick={() => {
+                        if (confirm(`Reset "${shortTitle}" features to original data?`)) {
+                          resetDeck(deck.id);
+                          setOpenDeck(null);
+                        }
+                      }}
+                      className="text-xs text-muted-foreground hover:text-destructive flex items-center gap-1 transition-colors px-2 py-1.5 rounded hover:bg-red-50"
+                      title="Reset feature edits"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                    </button>
+                  )}
                   <button
                     onClick={() => {
                       setRenamingPiece(null);
                       setConfirmDelete({ type: "piece", id: deck.id, label: shortTitle });
                     }}
-                    className="p-2 mr-2 rounded hover:bg-red-50 text-muted-foreground hover:text-destructive transition-colors shrink-0"
+                    className="p-2 rounded hover:bg-red-50 text-muted-foreground hover:text-destructive transition-colors"
                     title="Delete piece"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
-                )}
+                </div>
               </div>
 
               {isConfirmingDeleteThis && (
