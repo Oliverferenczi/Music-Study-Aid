@@ -6,7 +6,7 @@ export default function Resources() {
     <div className="space-y-6">
       <Helmet>
         <title>Free A-Level Music Revision Resources — Edexcel Set Works Notes</title>
-        <meta name="description" content="Free A-Level Music revision resources for Edexcel set works. Study materials, helpful links and notes to support your revision for Component 3." />
+        <meta name="description" content="Free Edexcel A-Level Music revision resources. Study materials and links for all 13 set works, DR T SMITH analysis notes and wider listening preparation for Component 3." />
       </Helmet>
       <header>
         <h1 className="text-3xl font-display font-bold">Resources</h1>

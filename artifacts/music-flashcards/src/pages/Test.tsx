@@ -470,7 +470,7 @@ export default function Test() {
       <div className="space-y-6 max-w-2xl">
         <Helmet>
           <title>Test Your A-Level Music Knowledge — AI-Marked Exam Practice | Edexcel</title>
-          <meta name="description" content="Practice for the Edexcel A-Level Music listening exam with AI-marked test questions. Write and submit answers for Set Works and Wider Listening, then get instant feedback scored against the mark scheme." />
+          <meta name="description" content="Practise Edexcel A-Level Music exam questions with instant AI feedback scored against the mark scheme. Covers all 13 set works and wider listening. Free." />
         </Helmet>
         <header>
           <h1 className="text-2xl font-display font-bold">Test Mode</h1>

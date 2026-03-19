@@ -140,7 +140,7 @@ export default function Progress() {
     <div className="space-y-8">
       <Helmet>
         <title>Track Your A-Level Music Revision Progress | alevelmusicrevision.uk</title>
-        <meta name="description" content="Track your Edexcel A-Level Music revision progress across all 13 set works and wider listening pieces. Monitor confidence levels, study time, and daily goals." />
+        <meta name="description" content="Track your Edexcel A-Level Music revision progress. See DR T SMITH element confidence across all 13 set works, wider listening coverage, study time and daily goals." />
       </Helmet>
       {/* Header */}
       <div className="flex items-center justify-between">

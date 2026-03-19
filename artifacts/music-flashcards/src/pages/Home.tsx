@@ -115,12 +115,12 @@ export default function Home() {
     <div className="space-y-8">
       <Helmet>
         <title>Free Edexcel A-Level Music Revision — Set Works Flashcards &amp; Notes | alevelmusicrevision.uk</title>
-        <meta name="description" content="Free Edexcel A-Level Music revision tool. Interactive flashcards for all 13 set works with full DR T SMITH element breakdowns, wider listening Q6 comparisons, AI-marked test mode and progress tracking." />
+        <meta name="description" content="Free Edexcel A-Level Music revision. Master all 13 set works with DR T SMITH flashcards, Q6 wider listening comparisons, AI-marked test mode and progress tracking." />
       </Helmet>
       {/* Header */}
       <header>
-        <h1 className="text-3xl font-display font-bold text-foreground">Welcome back.</h1>
-        <p className="text-muted-foreground mt-1">A-Level Music — time to revise.</p>
+        <h1 className="text-3xl font-display font-bold text-foreground">A-Level Music Revision</h1>
+        <p className="text-muted-foreground mt-1">Welcome back — time to revise.</p>
       </header>
 
       {/* Countdowns */}

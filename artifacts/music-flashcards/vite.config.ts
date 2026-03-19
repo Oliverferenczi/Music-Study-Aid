@@ -1,8 +1,10 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
+import compression from "compression";
+import type { IncomingMessage, ServerResponse } from "http";
 
 const rawPort = process.env.PORT;
 
@@ -26,12 +28,40 @@ if (!basePath) {
   );
 }
 
+function wwwRedirectMiddleware(
+  req: IncomingMessage,
+  res: ServerResponse,
+  next: () => void,
+) {
+  const host = req.headers.host ?? "";
+  if (host.startsWith("www.")) {
+    const proto =
+      (req.headers["x-forwarded-proto"] as string | undefined) || "https";
+    res.writeHead(301, { Location: `${proto}://${host.slice(4)}${req.url}` });
+    res.end();
+    return;
+  }
+  next();
+}
+
+const seoMiddlewarePlugin: Plugin = {
+  name: "seo-middleware",
+  configureServer(server) {
+    server.middlewares.use(wwwRedirectMiddleware);
+  },
+  configurePreviewServer(server) {
+    server.middlewares.use(compression() as Parameters<typeof server.middlewares.use>[0]);
+    server.middlewares.use(wwwRedirectMiddleware);
+  },
+};
+
 export default defineConfig({
   base: basePath,
   plugins: [
     react(),
     tailwindcss(),
     runtimeErrorOverlay(),
+    seoMiddlewarePlugin,
     ...(process.env.NODE_ENV !== "production" &&
     process.env.REPL_ID !== undefined
       ? [

@@ -478,8 +478,8 @@ export default function Flashcards() {
       : "A-Level Music Set Works Flashcards — DR T SMITH Elements | Edexcel Revision";
   const helmetDesc =
     tab === "wider-listening"
-      ? "Revise Edexcel A-Level Music wider listening pieces for Q6 comparisons. Interactive flashcards covering all WL categories with DR T SMITH element analysis."
-      : "Interactive flashcards for all 13 Edexcel A-Level Music set works. Study Dynamics, Rhythm, Tonality, Structure, Melody, Instrumentation, Texture and Harmony for each piece.";
+      ? "Prepare Edexcel A-Level Music Q6 with wider listening comparison flashcards. All 6 categories with DR T SMITH analysis for each piece — free and fully customisable."
+      : "Revise all 13 Edexcel A-Level Music set works with DR T SMITH interactive flashcards. Covers Dynamics, Rhythm, Tonality, Structure, Melody, Instrumentation, Texture and Harmony.";
 
   return (
     <div className="space-y-5">
