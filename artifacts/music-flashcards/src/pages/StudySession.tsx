@@ -152,7 +152,7 @@ export default function StudySession() {
     }
 
     if (rating === "notyet") {
-      setPhase("question");
+      setPhase("learn");
       setUserAnswer("");
     } else {
       setPhase("learn");
