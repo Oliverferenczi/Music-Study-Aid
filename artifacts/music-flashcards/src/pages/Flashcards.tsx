@@ -486,6 +486,7 @@ export default function Flashcards() {
       <Helmet>
         <title>{helmetTitle}</title>
         <meta name="description" content={helmetDesc} />
+        <link rel="canonical" href="https://alevelmusicrevision.uk/flashcards" />
       </Helmet>
       <header>
         <h1 className="text-2xl font-display font-bold">Flashcards</h1>

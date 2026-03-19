@@ -28,16 +28,18 @@ if (!basePath) {
   );
 }
 
-function wwwRedirectMiddleware(
+function canonicalizationMiddleware(
   req: IncomingMessage,
   res: ServerResponse,
   next: () => void,
 ) {
   const host = req.headers.host ?? "";
-  if (host.startsWith("www.")) {
-    const proto =
-      (req.headers["x-forwarded-proto"] as string | undefined) || "https";
-    res.writeHead(301, { Location: `${proto}://${host.slice(4)}${req.url}` });
+  const proto = req.headers["x-forwarded-proto"] as string | undefined;
+  const needsWwwFix = host.startsWith("www.");
+  const needsHttpsFix = proto === "http";
+  if (needsWwwFix || needsHttpsFix) {
+    const canonicalHost = needsWwwFix ? host.slice(4) : host;
+    res.writeHead(301, { Location: `https://${canonicalHost}${req.url}` });
     res.end();
     return;
   }
@@ -47,11 +49,11 @@ function wwwRedirectMiddleware(
 const seoMiddlewarePlugin: Plugin = {
   name: "seo-middleware",
   configureServer(server) {
-    server.middlewares.use(wwwRedirectMiddleware);
+    server.middlewares.use(canonicalizationMiddleware);
   },
   configurePreviewServer(server) {
     server.middlewares.use(compression() as Parameters<typeof server.middlewares.use>[0]);
-    server.middlewares.use(wwwRedirectMiddleware);
+    server.middlewares.use(canonicalizationMiddleware);
   },
 };
 

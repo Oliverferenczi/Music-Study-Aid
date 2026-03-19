@@ -471,6 +471,7 @@ export default function Test() {
         <Helmet>
           <title>Test Your A-Level Music Knowledge — AI-Marked Exam Practice | Edexcel</title>
           <meta name="description" content="Practise Edexcel A-Level Music exam questions with instant AI feedback scored against the mark scheme. Covers all 13 set works and wider listening. Free." />
+          <link rel="canonical" href="https://alevelmusicrevision.uk/test" />
         </Helmet>
         <header>
           <h1 className="text-2xl font-display font-bold">Test Mode</h1>
