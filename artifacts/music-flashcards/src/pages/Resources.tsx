@@ -5,7 +5,7 @@ export default function Resources() {
   return (
     <div className="space-y-6">
       <Helmet>
-        <title>Free A-Level Music Revision Resources — Edexcel Set Works Notes</title>
+        <title>A-Level Music Resources | Edexcel</title>
         <meta name="description" content="Free Edexcel A-Level Music revision resources. Study materials and links for all 13 set works, DR T SMITH analysis notes and wider listening preparation for Component 3." />
         <link rel="canonical" href="https://alevelmusicrevision.uk/resources" />
       </Helmet>

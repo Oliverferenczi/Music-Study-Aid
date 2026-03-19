@@ -139,7 +139,7 @@ export default function Progress() {
   return (
     <div className="space-y-8">
       <Helmet>
-        <title>Track Your A-Level Music Revision Progress | alevelmusicrevision.uk</title>
+        <title>Progress Tracker | A-Level Music</title>
         <meta name="description" content="Track your Edexcel A-Level Music revision progress. See DR T SMITH element confidence across all 13 set works, wider listening coverage, study time and daily goals." />
         <link rel="canonical" href="https://alevelmusicrevision.uk/progress" />
       </Helmet>

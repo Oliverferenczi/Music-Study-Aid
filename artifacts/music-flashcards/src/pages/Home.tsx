@@ -114,7 +114,7 @@ export default function Home() {
   return (
     <div className="space-y-8">
       <Helmet>
-        <title>Free Edexcel A-Level Music Revision — Set Works Flashcards &amp; Notes | alevelmusicrevision.uk</title>
+        <title>A-Level Music Flashcards &amp; Notes | Edexcel</title>
         <meta name="description" content="Free Edexcel A-Level Music revision. Master all 13 set works with DR T SMITH flashcards, Q6 wider listening comparisons, AI-marked test mode and progress tracking." />
         <link rel="canonical" href="https://alevelmusicrevision.uk/" />
       </Helmet>

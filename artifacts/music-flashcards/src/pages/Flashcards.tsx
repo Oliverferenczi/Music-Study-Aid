@@ -474,8 +474,8 @@ export default function Flashcards() {
 
   const helmetTitle =
     tab === "wider-listening"
-      ? "A-Level Music Wider Listening Revision — Q6 Comparison Flashcards | Edexcel"
-      : "A-Level Music Set Works Flashcards — DR T SMITH Elements | Edexcel Revision";
+      ? "Wider Listening Flashcards | A-Level Music"
+      : "Set Works Flashcards | A-Level Music Revision";
   const helmetDesc =
     tab === "wider-listening"
       ? "Prepare Edexcel A-Level Music Q6 with wider listening comparison flashcards. All 6 categories with DR T SMITH analysis for each piece — free and fully customisable."
