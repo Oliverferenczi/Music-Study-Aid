@@ -151,13 +151,18 @@ export default function StudySession() {
       setQueue(newQueue);
     }
 
-    setPhase("learn");
-    setUserAnswer("");
-
-    if (cardIndex + 1 >= queue.length) {
-      setDone(true);
+    if (rating === "notyet") {
+      setPhase("question");
+      setUserAnswer("");
     } else {
-      setCardIndex((i) => i + 1);
+      setPhase("learn");
+      setUserAnswer("");
+
+      if (cardIndex + 1 >= queue.length) {
+        setDone(true);
+      } else {
+        setCardIndex((i) => i + 1);
+      }
     }
   };
 
@@ -186,8 +191,12 @@ export default function StudySession() {
 
       {/* Piece + element label */}
       <div className="space-y-1">
-        <p className="text-xs text-muted-foreground font-medium">{deck.composer}</p>
-        <p className="text-base font-semibold text-foreground leading-snug">{pieceTitle}</p>
+        <p className={`text-xs text-muted-foreground font-medium ${mode === "memory" && phase === "recall" ? "blur-sm select-none" : ""}`}>
+          {mode === "memory" && phase === "recall" ? "???" : deck.composer}
+        </p>
+        <p className={`text-base font-semibold text-foreground leading-snug ${mode === "memory" && phase === "recall" ? "blur-sm select-none" : ""}`}>
+          {mode === "memory" && phase === "recall" ? "???" : pieceTitle}
+        </p>
         {!isWL && (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-muted text-muted-foreground">
             {card.letter} · {card.element}

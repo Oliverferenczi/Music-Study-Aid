@@ -6,15 +6,7 @@ import {
   Check, X, BookOpen, Headphones, Users,
 } from "lucide-react";
 
-const CATEGORIES = [
-  "Vocal Music",
-  "Instrumental Music",
-  "Music for Film",
-  "Popular Music & Jazz",
-  "Fusions",
-  "New Directions",
-] as const;
-type Category = typeof CATEGORIES[number];
+type Category = string;
 
 interface EditingState {
   deckId: string;
@@ -55,6 +47,7 @@ export default function Edit() {
   // Derive tag options for the add-piece form
   const PERIOD_ORDER = ["Baroque", "Classical", "Romantic", "20th Century", "Contemporary"];
   const wlDecks = allDecks.filter((d) => d.type === "Wider Listening");
+  const CATEGORIES = [...new Set(allDecks.map((d) => d.category).filter(Boolean))];
   const dataRelatesToValues = [...new Set(wlDecks.map((d) => d.relatesTo).filter(Boolean) as string[])].sort();
   const allRelatesToOptions = [...new Set([...dataRelatesToValues, ...(customTags?.relatesTo ?? [])])].sort();
   const customExtraPeriods = (customTags?.period ?? []).filter((p) => !PERIOD_ORDER.includes(p));

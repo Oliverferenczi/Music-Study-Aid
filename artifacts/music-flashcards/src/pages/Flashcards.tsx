@@ -300,7 +300,22 @@ function WiderListeningTab() {
 
   const [filterRelatesTo, setFilterRelatesTo] = useState<string | null>(null);
   const [filterPeriod, setFilterPeriod] = useState<string | null>(null);
-  const [mode, setMode] = useState<StudyMode>("memory");
+  
+  const getSavedWLMode = () => {
+    try {
+      const saved = localStorage.getItem("wl-study-mode");
+      if (saved === "linear" || saved === "spaced") return saved;
+    } catch {}
+    return "memory";
+  };
+  const [mode, setMode] = useState<StudyMode>(getSavedWLMode());
+  
+  const handleModeChange = (newMode: StudyMode) => {
+    setMode(newMode);
+    try {
+      localStorage.setItem("wl-study-mode", newMode);
+    } catch {}
+  };
 
   const dataRelatesTo = [...new Set(allWLDecks.map((d) => d.relatesTo).filter(Boolean) as string[])].sort();
   const allRelatesToTags = [...new Set([...dataRelatesTo, ...(customTags?.relatesTo ?? [])])].sort();
@@ -332,7 +347,7 @@ function WiderListeningTab() {
           {WL_MODES.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
-              onClick={() => setMode(id)}
+              onClick={() => handleModeChange(id)}
               className={cn(
                 "flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium transition-colors",
                 mode === id
