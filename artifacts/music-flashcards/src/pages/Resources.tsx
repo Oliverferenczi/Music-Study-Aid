@@ -1,8 +1,13 @@
+import { Helmet } from "react-helmet-async";
 import { AlertCircle } from "lucide-react";
 
 export default function Resources() {
   return (
     <div className="space-y-6">
+      <Helmet>
+        <title>Free A-Level Music Revision Resources — Edexcel Set Works Notes</title>
+        <meta name="description" content="Free A-Level Music revision resources for Edexcel set works. Study materials, helpful links and notes to support your revision for Component 3." />
+      </Helmet>
       <header>
         <h1 className="text-3xl font-display font-bold">Resources</h1>
         <p className="text-sm text-muted-foreground mt-1">Study materials and helpful links for your revision.</p>

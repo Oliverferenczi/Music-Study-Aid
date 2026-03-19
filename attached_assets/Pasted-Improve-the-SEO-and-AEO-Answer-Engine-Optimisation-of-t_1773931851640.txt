@@ -1,0 +1,164 @@
+Improve the SEO and AEO (Answer Engine Optimisation) of the app. Do not change any functionality, routing, or visual design. Only add and improve metadata, structured data, and content discoverability. Do the following:
+1. Install and configure react-helmet-async
+Install the react-helmet-async package. Wrap the entire app in HelmetProvider in main.tsx. Add a unique Helmet component to every page/route with a specific title and meta description following this format:
+
+Home: "Free Edexcel A-Level Music Revision — Set Works Flashcards & Notes | alevelmusicrevision.uk"
+Flashcards/Set Works: "A-Level Music Set Works Flashcards — DR T SMITH Elements | Edexcel Revision"
+Wider Listening: "A-Level Music Wider Listening Revision — Q6 Comparison Flashcards | Edexcel"
+Test Mode: "Test Your A-Level Music Knowledge — AI-Marked Exam Practice | Edexcel"
+Progress: "Track Your A-Level Music Revision Progress | alevelmusicrevision.uk"
+Resources: "Free A-Level Music Revision Resources — Edexcel Set Works Notes"
+
+2. Add comprehensive meta tags to index.html
+Replace the existing meta tags in index.html with these fully expanded versions:
+html<meta name="description" content="Free Edexcel A-Level Music revision tool. Interactive flashcards for all 13 set works with full DR T SMITH element breakdowns, wider listening Q6 comparisons, AI-marked test mode, and progress tracking. Covers Bach, Vaughan Williams, Berlioz, Clara Schumann, Danny Elfman, Bernard Herrmann, Kate Bush, Courtney Pine, The Beatles, Debussy, Anoushka Shankar, Stravinsky and Saariaho." />
+<meta name="keywords" content="A-Level Music, Edexcel Music, A Level Music revision, set works flashcards, DR T SMITH, wider listening, Q6 comparison, Edexcel set works, music flashcards, A level music notes, Bach BWV 80, Vaughan Williams On Wenlock Edge, Berlioz Symphonie Fantastique, Clara Schumann Piano Trio, Danny Elfman Batman Returns, Bernard Herrmann Psycho, Kate Bush Hounds of Love, Courtney Pine Back in the Day, Beatles Revolver, Debussy Estampes, Anoushka Shankar Breathing Under Water, Stravinsky Rite of Spring, Saariaho Petals, free music revision, interactive music flashcards, A level music exam, Edexcel Component 3, music theory revision" />
+<meta name="author" content="alevelmusicrevision.uk" />
+<meta name="robots" content="index, follow" />
+<meta name="language" content="English" />
+<meta name="revisit-after" content="7 days" />
+<meta property="og:title" content="Free Edexcel A-Level Music Revision — Set Works Flashcards" />
+<meta property="og:description" content="Interactive flashcards for all 13 Edexcel A-Level Music set works. DR T SMITH elements, wider listening Q6, AI test mode and progress tracking. Completely free." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://alevelmusicrevision.uk" />
+<meta property="og:site_name" content="A-Level Music Revision" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Free Edexcel A-Level Music Revision Tool" />
+<meta name="twitter:description" content="Interactive flashcards for all 13 Edexcel set works with DR T SMITH elements, wider listening and AI test mode. Free." />
+3. Add JSON-LD structured data to index.html
+Add the following structured data scripts inside the head of index.html:
+html<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "A-Level Music Revision",
+  "url": "https://alevelmusicrevision.uk",
+  "description": "Free Edexcel A-Level Music revision tool with interactive flashcards for all 13 set works, DR T SMITH element breakdowns, wider listening Q6 comparisons, AI-marked test mode and progress tracking",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Web Browser",
+  "browserRequirements": "Requires JavaScript",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "GBP"
+  },
+  "audience": {
+    "@type": "EducationalAudience",
+    "educationalRole": "student",
+    "educationalLevel": "A-Level"
+  },
+  "about": {
+    "@type": "Thing",
+    "name": "Edexcel A-Level Music",
+    "description": "UK A-Level Music qualification by Edexcel covering set works analysis using the DR T SMITH framework"
+  },
+  "featureList": [
+    "Interactive flashcards for all 13 Edexcel set works",
+    "DR T SMITH element breakdowns for every piece",
+    "Wider listening Q6 comparison flashcards",
+    "AI-marked test mode",
+    "Progress tracking per element",
+    "Spaced repetition algorithm",
+    "User accounts with cloud sync"
+  ],
+  "creator": {
+    "@type": "Person",
+    "name": "Oliver Ferenczi"
+  }
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What are the DR T SMITH elements in A-Level Music?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "DR T SMITH stands for Dynamics, Rhythm/Tempo/Metre, Tonality, Structure, Melody, Instrumentation, Texture, and Harmony. These 8 elements are used to analyse music in the Edexcel A-Level Music exam (Component 3)."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What are the 13 Edexcel A-Level Music set works?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The 13 Edexcel A-Level Music set works are: Bach Cantata BWV 80, Vaughan Williams On Wenlock Edge, Clara Schumann Piano Trio Op.17, Berlioz Symphonie Fantastique, Danny Elfman Batman Returns, Bernard Herrmann Psycho, Kate Bush Hounds of Love, Courtney Pine Back in the Day, The Beatles Revolver, Debussy Estampes, Anoushka Shankar Breathing Under Water, Stravinsky The Rite of Spring, and Saariaho Petals."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I revise for the Edexcel A-Level Music listening exam?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The best way to revise for the Edexcel A-Level Music listening exam is to learn the DR T SMITH elements for each set work, practise identifying musical features by ear, and prepare wider listening comparisons for Q6. This free tool provides interactive flashcards covering all 13 set works with full DR T SMITH breakdowns and AI-marked test mode."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is wider listening in A-Level Music?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Wider listening in Edexcel A-Level Music refers to additional pieces studied outside the 13 set works. These are used in Q6 of the exam to make musical comparisons. Students need to identify similarities and differences between the set work and a wider listening piece using DR T SMITH elements."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is this A-Level Music revision tool free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, alevelmusicrevision.uk is completely free to use. Create a free account to save your progress across devices. The tool covers all 13 Edexcel set works with interactive flashcards, wider listening comparisons, and AI-marked test mode."
+      }
+    }
+  ]
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Course",
+  "name": "Edexcel A-Level Music Revision",
+  "description": "Complete revision course for Edexcel A-Level Music covering all 13 set works with DR T SMITH analysis, wider listening comparisons and exam practice",
+  "provider": {
+    "@type": "Organization",
+    "name": "A-Level Music Revision",
+    "url": "https://alevelmusicrevision.uk"
+  },
+  "hasCourseInstance": {
+    "@type": "CourseInstance",
+    "courseMode": "online",
+    "courseWorkload": "PT2H",
+    "inLanguage": "en-GB"
+  },
+  "educationalLevel": "A-Level",
+  "about": "Edexcel A-Level Music Component 3 Set Works",
+  "isAccessibleForFree": true,
+  "teaches": [
+    "DR T SMITH musical analysis framework",
+    "Edexcel set works analysis",
+    "Wider listening comparison techniques",
+    "Q6 essay writing for Edexcel Music"
+  ]
+}
+</script>
+4. Update the sitemap.xml
+Update all URLs in the existing public/sitemap.xml to use https://alevelmusicrevision.uk instead of the old Replit URL. Add <lastmod> and <changefreq> tags to every entry:
+xml<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.0/9">
+  <url><loc>https://alevelmusicrevision.uk/</loc><lastmod>2026-03-19</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://alevelmusicrevision.uk/flashcards</loc><lastmod>2026-03-19</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://alevelmusicrevision.uk/wider-listening</loc><lastmod>2026-03-19</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://alevelmusicrevision.uk/test</loc><lastmod>2026-03-19</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://alevelmusicrevision.uk/progress</loc><lastmod>2026-03-19</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://alevelmusicrevision.uk/resources</loc><lastmod>2026-03-19</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+</urlset>
+5. Add a robots.txt file
+Create public/robots.txt with:
+User-agent: *
+Allow: /
+Sitemap: https://alevelmusicrevision.uk/sitemap.xml
+Do not change any component files, routing, Supabase integration, or visual design. Only modify index.html, public/sitemap.xml, and create public/robots.txt. Install react-helmet-async and add Helmet tags to each page component with unique titles and descriptions.

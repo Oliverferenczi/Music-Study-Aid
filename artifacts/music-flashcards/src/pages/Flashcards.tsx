@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Helmet } from "react-helmet-async";
 import { useLocation } from "wouter";
 import { useEditableData } from "@/hooks/use-editable-data";
 import { useCustomWL } from "@/hooks/use-custom-wl";
@@ -471,8 +472,21 @@ function getInitialTab(): Tab {
 export default function Flashcards() {
   const [tab, setTab] = useState<Tab>(getInitialTab);
 
+  const helmetTitle =
+    tab === "wider-listening"
+      ? "A-Level Music Wider Listening Revision — Q6 Comparison Flashcards | Edexcel"
+      : "A-Level Music Set Works Flashcards — DR T SMITH Elements | Edexcel Revision";
+  const helmetDesc =
+    tab === "wider-listening"
+      ? "Revise Edexcel A-Level Music wider listening pieces for Q6 comparisons. Interactive flashcards covering all WL categories with DR T SMITH element analysis."
+      : "Interactive flashcards for all 13 Edexcel A-Level Music set works. Study Dynamics, Rhythm, Tonality, Structure, Melody, Instrumentation, Texture and Harmony for each piece.";
+
   return (
     <div className="space-y-5">
+      <Helmet>
+        <title>{helmetTitle}</title>
+        <meta name="description" content={helmetDesc} />
+      </Helmet>
       <header>
         <h1 className="text-2xl font-display font-bold">Flashcards</h1>
         <p className="text-sm text-muted-foreground mt-1">Study, browse and edit your flashcard content.</p>

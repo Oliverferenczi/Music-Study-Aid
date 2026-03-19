@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Helmet } from "react-helmet-async";
 import { Link } from "wouter";
 import { flashcardData } from "@/data/flashcardData";
 import { useStudyState } from "@/hooks/use-study-state";
@@ -112,6 +113,10 @@ export default function Home() {
 
   return (
     <div className="space-y-8">
+      <Helmet>
+        <title>Free Edexcel A-Level Music Revision — Set Works Flashcards &amp; Notes | alevelmusicrevision.uk</title>
+        <meta name="description" content="Free Edexcel A-Level Music revision tool. Interactive flashcards for all 13 set works with full DR T SMITH element breakdowns, wider listening Q6 comparisons, AI-marked test mode and progress tracking." />
+      </Helmet>
       {/* Header */}
       <header>
         <h1 className="text-3xl font-display font-bold text-foreground">Welcome back.</h1>

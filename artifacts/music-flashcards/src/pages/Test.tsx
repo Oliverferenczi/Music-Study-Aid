@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { Helmet } from "react-helmet-async";
 import { useRoute, useLocation } from "wouter";
 import { useEditableData } from "@/hooks/use-editable-data";
 import { useStudyState, type CardRating } from "@/hooks/use-study-state";
@@ -467,6 +468,10 @@ export default function Test() {
   if (flowStep === "section") {
     return (
       <div className="space-y-6 max-w-2xl">
+        <Helmet>
+          <title>Test Your A-Level Music Knowledge — AI-Marked Exam Practice | Edexcel</title>
+          <meta name="description" content="Practice for the Edexcel A-Level Music listening exam with AI-marked test questions. Write and submit answers for Set Works and Wider Listening, then get instant feedback scored against the mark scheme." />
+        </Helmet>
         <header>
           <h1 className="text-2xl font-display font-bold">Test Mode</h1>
           <p className="text-sm text-muted-foreground mt-1">Choose a section to test on.</p>
