@@ -53,6 +53,7 @@ function SetWorksTab() {
 
   const composers = [...new Set(setWorkDecks.map((d) => d.composer))];
 
+  const [openComposer, setOpenComposer] = useState<string | null>(null);
   const [selected, setSelected] = useState<Record<string, string[]>>({});
   const [mode, setMode] = useState<StudyMode>("memory");
 
