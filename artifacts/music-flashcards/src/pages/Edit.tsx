@@ -54,13 +54,13 @@ export default function Edit() {
   const swCategorySet = new Set(swDecks.map((d) => d.category).filter(Boolean));
   const wlCategoryList = [...WL_CAT_ORDER.filter((c) => wlCategorySet.has(c)), ...[...wlCategorySet].filter((c) => !WL_CAT_ORDER.includes(c))];
   const swCategoryList = [...SW_CAT_ORDER.filter((c) => swCategorySet.has(c)), ...[...swCategorySet].filter((c) => !SW_CAT_ORDER.includes(c))];
-  const CATEGORIES = section === "Wider Listening" ? wlCategoryList : swCategoryList;
   const dataRelatesToValues = [...new Set(wlDecks.map((d) => d.relatesTo).filter(Boolean) as string[])].sort();
   const allRelatesToOptions = [...new Set([...dataRelatesToValues, ...(customTags?.relatesTo ?? [])])].sort();
   const customExtraPeriods = (customTags?.period ?? []).filter((p) => !PERIOD_ORDER.includes(p));
   const allPeriodOptions = [...PERIOD_ORDER, ...customExtraPeriods];
 
   const [section, setSection] = useState<"Set Work" | "Wider Listening" | null>(null);
+
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
   // Stores the *original* composer name (used to filter pieces). Display name is derived via renamedComposerMap.
   const [selectedComposer, setSelectedComposer] = useState<string | null>(null);
@@ -75,6 +75,8 @@ export default function Edit() {
     | { type: "composer"; originalName: string; label: string }
     | null
   >(null);
+
+  const CATEGORIES = section === "Wider Listening" ? wlCategoryList : swCategoryList;
 
   const startEdit = (
     deckId: string,
