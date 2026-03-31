@@ -135,11 +135,45 @@ export function useEditableData() {
   };
 
   const getAllDecks = (): Deck[] => {
-    const custom = readCustomWLStorage().pieces;
-    return [
-      ...flashcardData.map((d) => injectComposerContext(edits[d.id] ?? d)),
-      ...custom.filter((d) => !flashcardData.some((b) => b.id === d.id)),
-    ];
+    const storage = readCustomWLStorage();
+    const deletedPieceSet = new Set(storage.deletedPieces ?? []);
+    const deletedComposerSet = new Set(storage.deletedComposers ?? []);
+    const renamedPieces = storage.renamedPieces ?? {};
+    const renamedComposers = storage.renamedComposers ?? {};
+
+    const applyWLOverrides = (d: Deck): Deck => {
+      const cKey = `${d.composer}::${d.category}`;
+      const newComposer = renamedComposers[cKey];
+      const newShortTitle = renamedPieces[d.id];
+      if (!newComposer && !newShortTitle) return d;
+      const composer = newComposer ?? d.composer;
+      const title = newShortTitle
+        ? `${composer} – ${newShortTitle}`
+        : d.title.startsWith(`${d.composer} – `)
+        ? `${composer} – ${d.title.slice(d.composer.length + 3)}`
+        : d.title;
+      return { ...d, composer, title };
+    };
+
+    const baseDecks = flashcardData
+      .filter((d) => {
+        if (deletedPieceSet.has(d.id)) return false;
+        if (d.type === "Wider Listening") {
+          const cKey = `${d.composer}::${d.category}`;
+          if (deletedComposerSet.has(cKey)) return false;
+        }
+        return true;
+      })
+      .map((d) => {
+        const withEdits = injectComposerContext(edits[d.id] ?? d);
+        return d.type === "Wider Listening" ? applyWLOverrides(withEdits) : withEdits;
+      });
+
+    const customDecks = (storage.pieces ?? []).filter(
+      (d) => !flashcardData.some((b) => b.id === d.id),
+    );
+
+    return [...baseDecks, ...customDecks];
   };
 
   const updateFeatureText = (

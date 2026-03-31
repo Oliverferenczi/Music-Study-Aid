@@ -47,7 +47,14 @@ export default function Edit() {
   // Derive tag options for the add-piece form
   const PERIOD_ORDER = ["Baroque", "Classical", "Romantic", "20th Century", "Contemporary"];
   const wlDecks = allDecks.filter((d) => d.type === "Wider Listening");
-  const CATEGORIES = [...new Set(allDecks.map((d) => d.category).filter(Boolean))];
+  const swDecks = allDecks.filter((d) => d.type === "Set Work");
+  const WL_CAT_ORDER = ["Vocal Music", "Instrumental Music", "Film Music", "Popular Music & Jazz", "Fusions", "New Directions"];
+  const SW_CAT_ORDER = ["Vocal Music", "Instrumental Music", "Music for Film", "Popular Music & Jazz", "Fusions", "New Directions"];
+  const wlCategorySet = new Set(wlDecks.map((d) => d.category).filter(Boolean));
+  const swCategorySet = new Set(swDecks.map((d) => d.category).filter(Boolean));
+  const wlCategoryList = [...WL_CAT_ORDER.filter((c) => wlCategorySet.has(c)), ...[...wlCategorySet].filter((c) => !WL_CAT_ORDER.includes(c))];
+  const swCategoryList = [...SW_CAT_ORDER.filter((c) => swCategorySet.has(c)), ...[...swCategorySet].filter((c) => !SW_CAT_ORDER.includes(c))];
+  const CATEGORIES = section === "Wider Listening" ? wlCategoryList : swCategoryList;
   const dataRelatesToValues = [...new Set(wlDecks.map((d) => d.relatesTo).filter(Boolean) as string[])].sort();
   const allRelatesToOptions = [...new Set([...dataRelatesToValues, ...(customTags?.relatesTo ?? [])])].sort();
   const customExtraPeriods = (customTags?.period ?? []).filter((p) => !PERIOD_ORDER.includes(p));

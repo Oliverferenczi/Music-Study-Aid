@@ -10,14 +10,14 @@ import { ChevronDown, ChevronRight, Shuffle, AlignJustify, Repeat2 } from "lucid
 import { cn } from "@/lib/utils";
 import Edit from "@/pages/Edit";
 
-const WL_CATEGORIES = [
+const WL_CATEGORY_ORDER = [
   "Vocal Music",
   "Instrumental Music",
   "Film Music",
   "Popular Music & Jazz",
   "Fusions",
   "New Directions",
-] as const;
+];
 
 const PERIOD_ORDER = ["Baroque", "Classical", "Romantic", "20th Century", "Contemporary"];
 
@@ -400,7 +400,9 @@ function WiderListeningTab() {
 
       {/* Category grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {WL_CATEGORIES.map((cat) => {
+        {[...WL_CATEGORY_ORDER.filter((c) => allWLDecks.some((d) => d.category === c)),
+          ...[...new Set(allWLDecks.map((d) => d.category))].filter((c) => !WL_CATEGORY_ORDER.includes(c))
+        ].map((cat) => {
           const catDecks = allWLDecks.filter((d) => d.category === cat);
           const filteredDecks = catDecks.filter((d) =>
             matchesFilters(d, filterRelatesTo, filterPeriod)
