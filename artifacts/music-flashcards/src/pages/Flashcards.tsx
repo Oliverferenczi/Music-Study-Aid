@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, Component, type ReactNode } from "react";
 import { Helmet } from "react-helmet-async";
 import { useLocation } from "wouter";
 import { useEditableData } from "@/hooks/use-editable-data";
@@ -53,7 +53,6 @@ function SetWorksTab() {
 
   const composers = [...new Set(setWorkDecks.map((d) => d.composer))];
 
-  const [openComposer, setOpenComposer] = useState<string | null>(null);
   const [selected, setSelected] = useState<Record<string, string[]>>({});
   const [mode, setMode] = useState<StudyMode>("memory");
 
@@ -90,7 +89,7 @@ function SetWorksTab() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">Select a composer to choose pieces, then start studying.</p>
+        <p className="text-sm text-muted-foreground">Select pieces, then start studying.</p>
         <div className="flex items-center gap-1 bg-muted rounded-lg p-1">
           {MODES.map(({ id, label, icon: Icon }) => (
             <button
@@ -110,152 +109,105 @@ function SetWorksTab() {
         </div>
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-5">
         {composers.map((composer) => {
           const composerDecks = setWorkDecks.filter((d) => d.composer === composer);
-          const avgPct =
-            composerDecks.length === 0
-              ? 0
-              : Math.round(
-                  composerDecks.reduce(
-                    (a, d) => a + getDeckCompleteness(d.id, d.elements.length),
-                    0
-                  ) / composerDecks.length
-                );
-          const isOpen = openComposer === composer;
           const curSelected = getSelected(composer, composerDecks);
           const category = composerDecks[0]?.category;
 
           return (
-            <div key={composer} className="card-panel overflow-hidden">
-              <button
-                onClick={() => setOpenComposer(isOpen ? null : composer)}
-                className="w-full flex items-center gap-3 p-4 text-left hover:bg-muted/30 transition-colors"
-              >
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-foreground">{composer}</span>
-                    <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
-                      {category}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 mt-1.5">
-                    <div className="w-24 h-1.5 bg-muted rounded-full overflow-hidden">
-                      <div
-                        className={cn("h-full rounded-full", pctBg(avgPct))}
-                        style={{ width: `${avgPct}%` }}
-                      />
-                    </div>
-                    <span className={cn("text-xs font-semibold", pctColor(avgPct))}>
-                      {avgPct}%
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      · {composerDecks.length} piece{composerDecks.length !== 1 ? "s" : ""}
-                    </span>
-                  </div>
+            <div key={composer}>
+              {/* Composer header row */}
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <span className="font-semibold text-sm text-foreground">{composer}</span>
+                  <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
+                    {category}
+                  </span>
                 </div>
-                {isOpen ? (
-                  <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
-                ) : (
-                  <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
-                )}
-              </button>
-
-              {isOpen && (
-                <div className="border-t border-border px-4 pb-4 pt-3 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                      Select pieces
-                    </p>
-                    <button
-                      onClick={() => toggleAll(composer, composerDecks)}
-                      className="text-xs text-primary hover:underline font-medium"
-                    >
-                      {curSelected.length === composerDecks.length ? "Deselect all" : "Select all"}
-                    </button>
-                  </div>
-
-                  <div className="space-y-2">
-                    {composerDecks.map((deck) => {
-                      const shortTitle = deck.title.replace(`${deck.composer} – `, "");
-                      const pct = getDeckCompleteness(deck.id, deck.elements.length);
-                      const checked = curSelected.includes(deck.id);
-                      return (
-                        <label
-                          key={deck.id}
-                          className={cn(
-                            "flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-all",
-                            checked
-                              ? "border-primary/40 bg-primary/4"
-                              : "border-border hover:border-border/80"
-                          )}
-                        >
-                          <div
-                            className={cn(
-                              "w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors",
-                              checked ? "bg-primary border-primary" : "border-border"
-                            )}
-                          >
-                            {checked && (
-                              <svg
-                                className="w-3 h-3 text-white"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                                strokeWidth={3}
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  d="M5 13l4 4L19 7"
-                                />
-                              </svg>
-                            )}
-                          </div>
-                          <input
-                            type="checkbox"
-                            className="sr-only"
-                            checked={checked}
-                            onChange={() =>
-                              toggleDeck(composer, deck.id, composerDecks.map((d) => d.id))
-                            }
-                          />
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-foreground">{shortTitle}</p>
-                            <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-                              {deck.elements.map((el) => {
-                                const col = ELEMENT_COLORS[el.letter];
-                                return (
-                                  <span
-                                    key={el.letter}
-                                    className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold"
-                                    style={{ backgroundColor: col?.bg, color: col?.text }}
-                                  >
-                                    {el.letter}
-                                  </span>
-                                );
-                              })}
-                            </div>
-                          </div>
-                          <span className={cn("text-xs font-semibold shrink-0", pctColor(pct))}>
-                            {pct}%
-                          </span>
-                        </label>
-                      );
-                    })}
-                  </div>
-
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => toggleAll(composer, composerDecks)}
+                    className="text-xs text-primary hover:underline font-medium"
+                  >
+                    {curSelected.length === composerDecks.length ? "Deselect all" : "Select all"}
+                  </button>
                   <button
                     onClick={() => startStudy(composer, composerDecks)}
                     disabled={curSelected.length === 0}
-                    className="w-full btn-primary disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    className="text-xs px-3 py-1.5 rounded-lg bg-primary text-white font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors"
                   >
-                    Start Studying ({curSelected.length} piece
-                    {curSelected.length !== 1 ? "s" : ""})
-                    <ChevronRight className="w-4 h-4" />
+                    Study ({curSelected.length})
                   </button>
                 </div>
-              )}
+              </div>
+
+              {/* Pieces grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {composerDecks.map((deck) => {
+                  const shortTitle = deck.title.replace(`${deck.composer} – `, "");
+                  const pct = getDeckCompleteness(deck.id, deck.elements.length);
+                  const checked = curSelected.includes(deck.id);
+                  return (
+                    <label
+                      key={deck.id}
+                      className={cn(
+                        "flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-all",
+                        checked
+                          ? "border-primary/40 bg-primary/4"
+                          : "border-border hover:border-primary/20"
+                      )}
+                    >
+                      <div
+                        className={cn(
+                          "w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors",
+                          checked ? "bg-primary border-primary" : "border-border"
+                        )}
+                      >
+                        {checked && (
+                          <svg
+                            className="w-3 h-3 text-white"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            strokeWidth={3}
+                          >
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                          </svg>
+                        )}
+                      </div>
+                      <input
+                        type="checkbox"
+                        className="sr-only"
+                        checked={checked}
+                        onChange={() =>
+                          toggleDeck(composer, deck.id, composerDecks.map((d) => d.id))
+                        }
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-foreground">{shortTitle}</p>
+                        <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                          {deck.elements.map((el) => {
+                            const col = ELEMENT_COLORS[el.letter];
+                            return (
+                              <span
+                                key={el.letter}
+                                className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold"
+                                style={{ backgroundColor: col?.bg, color: col?.text }}
+                              >
+                                {el.letter}
+                              </span>
+                            );
+                          })}
+                        </div>
+                      </div>
+                      <span className={cn("text-xs font-semibold shrink-0", pctColor(pct))}>
+                        {pct}%
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
             </div>
           );
         })}
@@ -300,6 +252,7 @@ function WiderListeningTab() {
 
   const [filterRelatesTo, setFilterRelatesTo] = useState<string | null>(null);
   const [filterPeriod, setFilterPeriod] = useState<string | null>(null);
+  const [filterOpen, setFilterOpen] = useState(false);
   
   const getSavedWLMode = () => {
     try {
@@ -362,41 +315,71 @@ function WiderListeningTab() {
         </div>
       </div>
 
-      {/* Compact filter rows */}
-      <div className="card-panel p-3 space-y-1.5">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide w-14 shrink-0">
-            Relates to
-          </span>
-          <div className="flex flex-wrap gap-1">
-            <FilterPill label="All" active={filterRelatesTo === null} onClick={() => setFilterRelatesTo(null)} />
-            {allRelatesToTags.map((t) => (
-              <FilterPill
-                key={t}
-                label={t}
-                active={filterRelatesTo === t}
-                onClick={() => setFilterRelatesTo(filterRelatesTo === t ? null : t)}
-              />
-            ))}
-          </div>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide w-14 shrink-0">
-            Period
-          </span>
-          <div className="flex flex-wrap gap-1">
-            <FilterPill label="All" active={filterPeriod === null} onClick={() => setFilterPeriod(null)} />
-            {finalPeriodTags.map((t) => (
-              <FilterPill
-                key={t}
-                label={t}
-                active={filterPeriod === t}
-                onClick={() => setFilterPeriod(filterPeriod === t ? null : t)}
-              />
-            ))}
-          </div>
-        </div>
+      {/* Compact filter toggle */}
+      <div className="flex items-center gap-2">
+        <button
+          onClick={() => setFilterOpen((f) => !f)}
+          className={cn(
+            "flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors",
+            isFiltering
+              ? "border-primary text-primary bg-primary/5"
+              : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"
+          )}
+        >
+          <ChevronDown className={cn("w-3 h-3 transition-transform duration-150", filterOpen && "rotate-180")} />
+          Filter
+          {isFiltering && (
+            <span className="ml-0.5 inline-flex items-center justify-center bg-primary text-white rounded-full w-4 h-4 text-[10px] font-bold">
+              {[filterRelatesTo, filterPeriod].filter(Boolean).length}
+            </span>
+          )}
+        </button>
+        {isFiltering && (
+          <button
+            onClick={() => { setFilterRelatesTo(null); setFilterPeriod(null); setFilterOpen(false); }}
+            className="text-xs text-muted-foreground hover:text-primary font-medium transition-colors"
+          >
+            Clear filters
+          </button>
+        )}
       </div>
+
+      {filterOpen && (
+        <div className="card-panel p-3 space-y-1.5">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide w-14 shrink-0">
+              Relates to
+            </span>
+            <div className="flex flex-wrap gap-1">
+              <FilterPill label="All" active={filterRelatesTo === null} onClick={() => setFilterRelatesTo(null)} />
+              {allRelatesToTags.map((t) => (
+                <FilterPill
+                  key={t}
+                  label={t}
+                  active={filterRelatesTo === t}
+                  onClick={() => setFilterRelatesTo(filterRelatesTo === t ? null : t)}
+                />
+              ))}
+            </div>
+          </div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide w-14 shrink-0">
+              Period
+            </span>
+            <div className="flex flex-wrap gap-1">
+              <FilterPill label="All" active={filterPeriod === null} onClick={() => setFilterPeriod(null)} />
+              {finalPeriodTags.map((t) => (
+                <FilterPill
+                  key={t}
+                  label={t}
+                  active={filterPeriod === t}
+                  onClick={() => setFilterPeriod(filterPeriod === t ? null : t)}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Category grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -452,20 +435,43 @@ function WiderListeningTab() {
 
       {isFiltering && (
         <p className="text-xs text-center text-muted-foreground">
-          Showing categories matching current filters.{" "}
-          <button
-            className="text-primary hover:underline font-medium"
-            onClick={() => {
-              setFilterRelatesTo(null);
-              setFilterPeriod(null);
-            }}
-          >
-            Clear filters
-          </button>
+          Showing categories matching your filters.
         </p>
       )}
     </div>
   );
+}
+
+// ── Error boundary for Edit ───────────────────────────────────────────
+
+class EditErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { children: ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="card-panel p-6 text-center space-y-3">
+          <p className="font-semibold text-foreground">Something went wrong loading Edit Cards.</p>
+          <p className="text-sm text-muted-foreground">Try refreshing the page.</p>
+          <button
+            className="btn-primary text-sm"
+            onClick={() => this.setState({ hasError: false })}
+          >
+            Retry
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
 }
 
 // ── Main Flashcards page ──────────────────────────────────────────────
@@ -530,7 +536,7 @@ export default function Flashcards() {
 
       {tab === "set-works" && <SetWorksTab />}
       {tab === "wider-listening" && <WiderListeningTab />}
-      {tab === "edit" && <Edit />}
+      {tab === "edit" && <EditErrorBoundary><Edit /></EditErrorBoundary>}
     </div>
   );
 }
